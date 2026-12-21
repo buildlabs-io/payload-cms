@@ -1,15 +1,5 @@
 import { draftMode } from "next/headers";
 
-import type {
-  Media,
-  SeoMedia,
-  Page,
-  Blog,
-  Redirect,
-  SiteSetting,
-  User,
-} from "@/payload-types";
-
 import appConfig from "@/lib/core/config";
 import BaseDal from "@/lib/core/dal/base-dal";
 import {
@@ -20,6 +10,15 @@ import {
   type SitemapItem,
 } from "@/lib/core/types/types";
 import { getRevalidateTag } from "@/lib/core/utilities";
+import type {
+  Media,
+  SeoMedia,
+  Page,
+  Blog,
+  Redirect,
+  SiteSetting,
+  User,
+} from "@/payload-types";
 
 type FetchApiOptions = {
   tag?: string;
@@ -110,7 +109,7 @@ export default class Api extends BaseDal {
     const res = await fetch(url, {
       cache: "force-cache",
       next: {
-        tags: [getRevalidateTag(tag)],
+        tags: [getRevalidateTag(tag), AppConst.CACHE_TAG_ALL],
       },
     });
 
@@ -199,21 +198,17 @@ export default class Api extends BaseDal {
     depth = 0,
     select?: Record<string, true>,
   ): Promise<T | null> {
+    // An editor previewing a draft sees the latest version, uncached.
     const { isEnabled: draft } = await draftMode();
 
-    const params: Record<string, string | number | boolean> = {
-      depth,
-      limit: 1,
-      draft: draft ? "true" : "false",
-      "where[and][0][slug][equals]": slug,
-    };
-
-    if (!draft) {
-      params["where[and][1][_status][equals]"] = "published";
-    }
-
     return Api.fetchApi<T | null>(`${collection}`, {
-      params,
+      params: {
+        depth,
+        limit: 1,
+        draft: draft ? "true" : "false",
+        "where[and][0][slug][equals]": slug,
+        ...(draft ? {} : { "where[and][1][_status][equals]": "published" }),
+      },
       select,
       expect: "first",
       ...(draft ? {} : { tag: `${collection}-${slug}` }),
@@ -265,6 +260,7 @@ export default class Api extends BaseDal {
       },
       select: {
         slug: true,
+        title: true,
         updatedAt: true,
       },
       expect: "docs",

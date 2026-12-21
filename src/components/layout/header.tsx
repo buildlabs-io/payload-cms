@@ -1,47 +1,50 @@
 import { draftMode } from "next/headers";
 
+import BlockList from "@/components/blocks/block-list";
+import AccessibilityPanel from "@/components/layout/accessibility-panel";
+import HeaderClient from "@/components/layout/header-client";
+import { MobileMenu, NavLinks } from "@/components/layout/navigation";
+import { Logo } from "@/components/shared/elements-ssr";
 import type { Media, SiteSetting } from "@/payload-types";
 
-import RenderBlocks from "@/components/blocks/render-blocks";
-import { Logo } from "@/components/shared/elements-ssr";
-import { HeaderClientWrapper } from "@/components/shared/wrappers";
-import CMSLink from "@/components/ui/cms-link";
-
+/** The whole header is rendered here, on the server; HeaderClient only adds what needs the browser. */
 export default async function Header({ settings }: { settings: SiteSetting }) {
-  const { isEnabled } = await draftMode();
+  const { isEnabled: preview } = await draftMode();
   const { general, header, popup } = settings;
+  const navItems = header?.navItems ?? [];
 
   return (
-    <>
-      <div className="sticky top-0 z-50">
-        <HeaderClientWrapper
-          preview={isEnabled}
-          navItems={header?.navItems ?? []}
-          popup={popup}
-          popupContent={
-            popup?.content?.length ? (
-              <RenderBlocks blocks={popup.content} isPage={false} />
-            ) : null
-          }
-        />
-        <header className="border-b border-border bg-background">
-          <div className="container flex items-center justify-between py-2">
-            <nav className="hidden items-center gap-3 lg:flex">
-              {(header?.navItems ?? []).map(({ link }, index) => (
-                <CMSLink key={index} {...link} appearance="link" />
-              ))}
-            </nav>
+    <div className="sticky top-0 z-50">
+      <HeaderClient
+        preview={preview}
+        popup={
+          popup?.content?.length
+            ? {
+                content: <BlockList blocks={popup.content} />,
+                delaySeconds: popup.delaySeconds,
+                repeatDays: popup.repeatDays,
+              }
+            : undefined
+        }
+      />
+      <AccessibilityPanel />
 
-            <div aria-hidden className="w-5 lg:hidden" />
-
+      <header data-theme="dark" className="band border-t-0 border-b">
+        <div className="container flex h-18 items-center justify-between gap-4">
+          <div className="flex items-center gap-4 lg:flex-1">
+            <MobileMenu navItems={navItems} />
             <Logo resource={general.logo as Media} />
-
-            <div className="flex shrink-0 items-center gap-3 md:gap-4">
-              <RenderBlocks blocks={header?.blocks ?? []} isPage={false} />
-            </div>
           </div>
-        </header>
-      </div>
-    </>
+
+          <nav data-nav className="hidden items-center gap-8 font-bold lg:flex">
+            <NavLinks className="rounded-md py-2.5" navItems={navItems} />
+          </nav>
+
+          <div className="flex shrink-0 items-center justify-end gap-3 lg:flex-1">
+            <BlockList blocks={header?.blocks ?? []} />
+          </div>
+        </div>
+      </header>
+    </div>
   );
 }

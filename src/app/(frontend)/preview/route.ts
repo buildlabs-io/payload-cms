@@ -1,10 +1,9 @@
 import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 
-import type { CollectionSlug } from "payload";
-
 import appConfig from "@/lib/core/config";
 import DAL from "@/lib/core/dal";
+import type { CollectionSlug } from "payload";
 
 export async function GET(req: Request): Promise<Response> {
   const { searchParams } = new URL(req.url);
@@ -27,18 +26,13 @@ export async function GET(req: Request): Promise<Response> {
   }
 
   const draft = await draftMode();
+  const user = await DAL.queryCurrentUser(req);
 
-  try {
-    const user = await DAL.queryCurrentUser(req);
-
-    if (!user) {
-      draft.disable();
-      return new Response("Forbidden", { status: 403 });
-    }
-  } catch {
+  if (!user) {
     draft.disable();
     return new Response("Forbidden", { status: 403 });
   }
+
   draft.enable();
   redirect(path);
 }

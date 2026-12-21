@@ -1,69 +1,47 @@
 import { Controller } from "react-hook-form";
 
-import Error from "./error";
-import Width from "./width";
+import SelectUi from "@/components/ui/select";
+import Field, { fieldAria } from "./field";
 
 import type { ControlledFieldProps, FormField } from "./types";
+import type { SelectOption } from "@/components/ui/select";
 
-import Label from "@/components/ui/label";
-import {
-  Select as SelectComponent,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+type SelectProps = Pick<
+  FormField<"select">,
+  "defaultValue" | "label" | "name" | "placeholder" | "required" | "width"
+> & {
+  options?: SelectOption[] | null;
+} & ControlledFieldProps;
 
+/** One dropdown for select, country and state fields; only the options differ. */
 export default function Select({
   name,
   control,
   errors,
   label,
   options,
+  placeholder,
   required,
   width,
   defaultValue,
-}: FormField<"select"> & ControlledFieldProps) {
+}: SelectProps) {
   return (
-    <Width width={width}>
-      <Label htmlFor={name}>
-        {label}
-        {required && (
-          <span className="required">
-            * <span className="sr-only">(required)</span>
-          </span>
-        )}
-      </Label>
+    <Field {...{ errors, label, name, required, width }}>
       <Controller
         control={control}
         defaultValue={defaultValue ?? ""}
         name={name}
-        render={({ field: { onChange, value } }) => {
-          const controlledValue = options?.find((t) => t.value === value);
-
-          return (
-            <SelectComponent
-              onValueChange={(val) => onChange(val)}
-              value={controlledValue?.value}
-            >
-              <SelectTrigger className="w-full" id={name}>
-                <SelectValue placeholder={label} />
-              </SelectTrigger>
-              <SelectContent>
-                {options?.map(({ label, value }) => {
-                  return (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </SelectComponent>
-          );
-        }}
+        render={({ field }) => (
+          <SelectUi
+            {...field}
+            id={name}
+            options={options ?? []}
+            placeholder={placeholder || label || undefined}
+            {...fieldAria(name, errors)}
+          />
+        )}
         rules={{ required: required ?? false }}
       />
-      {errors[name] && <Error name={name} />}
-    </Width>
+    </Field>
   );
 }

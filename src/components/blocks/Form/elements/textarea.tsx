@@ -1,10 +1,7 @@
-import Error from "./error";
-import Width from "./width";
+import TextareaUi from "@/components/ui/textarea";
+import Field, { fieldAria } from "./field";
 
 import type { FormField, RegisteredFieldProps } from "./types";
-
-import Label from "@/components/ui/label";
-import TextAreaComponent from "@/components/ui/textarea";
 
 export default function Textarea({
   name,
@@ -16,25 +13,14 @@ export default function Textarea({
   width,
 }: FormField<"textarea"> & RegisteredFieldProps) {
   return (
-    <Width width={width}>
-      <Label htmlFor={name}>
-        {label}
-
-        {required && (
-          <span className="required">
-            * <span className="sr-only">(required)</span>
-          </span>
-        )}
-      </Label>
-
-      <TextAreaComponent
+    <Field {...{ errors, label, name, required, width }}>
+      <TextareaUi
         defaultValue={defaultValue ?? undefined}
         id={name}
         rows={3}
+        {...fieldAria(name, errors)}
         {...register(name, { required: required ?? false })}
       />
-
-      {errors[name] && <Error name={name} />}
-    </Width>
+    </Field>
   );
 }

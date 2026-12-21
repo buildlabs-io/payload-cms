@@ -1,27 +1,23 @@
-import React from "react";
-
-import type { BannerBlock as BannerBlockProps } from "@/payload-types";
-
 import RichText from "@/components/ui/rich-text";
 import { cn } from "@/lib/core/utilities";
+import type { BannerBlock as BannerBlockProps } from "@/payload-types";
 
-type Props = {
-  className?: string;
-} & BannerBlockProps;
+const styleClasses: Record<BannerBlockProps["style"], string> = {
+  info: "border-border bg-card",
+  error: "border-error bg-error/30",
+  success: "border-success bg-success/30",
+  warning: "border-warning bg-warning/30",
+};
 
-export const BannerBlock: React.FC<Props> = ({ className, content, style }) => {
+export default function BannerBlock({ content, style }: BannerBlockProps) {
   return (
-    <div className={cn("mx-auto my-8 w-full", className)}>
-      <div
-        className={cn("border py-3 px-6 flex items-center rounded", {
-          "border-border bg-card": style === "info",
-          "border-error bg-error/30": style === "error",
-          "border-success bg-success/30": style === "success",
-          "border-warning bg-warning/30": style === "warning",
-        })}
-      >
-        <RichText data={content} enableGutter={false} enableProse={false} />
-      </div>
+    <div
+      className={cn(
+        "my-8 flex w-full items-center rounded-2xl border px-6 py-4",
+        styleClasses[style],
+      )}
+    >
+      <RichText data={content} enableGutter={false} enableProse={false} />
     </div>
   );
-};
+}

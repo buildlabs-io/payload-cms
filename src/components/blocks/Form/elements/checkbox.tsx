@@ -1,12 +1,10 @@
 import { Controller } from "react-hook-form";
 
-import Error from "./error";
+import CheckboxUi from "@/components/ui/checkbox";
+import { FieldError, fieldAria, RequiredMark } from "./field";
 import Width from "./width";
 
 import type { ControlledFieldProps, FormField } from "./types";
-
-import { Checkbox as CheckboxUi } from "@/components/ui/checkbox";
-import Label from "@/components/ui/label";
 
 export default function Checkbox({
   name,
@@ -19,7 +17,8 @@ export default function Checkbox({
 }: FormField<"checkbox"> & ControlledFieldProps) {
   return (
     <Width width={width}>
-      <div className="flex items-center gap-2">
+      {/* The whole row is the tap target, not only the small box. */}
+      <div className="flex min-h-11 items-center gap-3">
         <Controller
           name={name}
           control={control}
@@ -33,19 +32,18 @@ export default function Checkbox({
               onBlur={field.onBlur}
               onCheckedChange={(checked) => field.onChange(checked === true)}
               ref={field.ref}
+              {...fieldAria(name, errors)}
             />
           )}
         />
-        <Label htmlFor={name}>
-          {required && (
-            <span className="required">
-              * <span className="sr-only">(required)</span>
-            </span>
-          )}
-          {label}
-        </Label>
+        <label
+          htmlFor={name}
+          className="cursor-pointer text-sm leading-snug font-bold"
+        >
+          {label} <RequiredMark required={required} />
+        </label>
       </div>
-      {errors[name] && <Error name={name} />}
+      <FieldError errors={errors} name={name} />
     </Width>
   );
 }

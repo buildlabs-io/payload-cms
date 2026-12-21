@@ -2,6 +2,8 @@ import "dotenv/config";
 import dotenv from "dotenv";
 dotenv.config();
 
+import { rm } from "node:fs/promises";
+
 import SeedService from "./index";
 // pnpm tsx seed/run.ts
 
@@ -15,9 +17,19 @@ export const resetDb = async () => {
   });
 };
 
+// Cached pages still point to the images that the seed has just replaced.
+const clearPageCache = () =>
+  Promise.all(
+    [".next/cache/fetch-cache", ".next/dev/cache/fetch-cache"].map((path) =>
+      rm(path, { recursive: true, force: true }),
+    ),
+  );
+
 async function run() {
   await resetDb();
   await new SeedService("seed").run();
+  await clearPageCache();
+  console.log("Restart the dev server to load the new content.");
   // await new SeedService("reset").run();
 
   process.exit(0);

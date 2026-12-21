@@ -1,19 +1,9 @@
+import { cn, trackPixelEvent } from "@/lib/core/utilities";
 import type { ButtonHTMLAttributes, MouseEvent } from "react";
 
-import { trackPixelEvent } from "@/components/layout/analytics";
-import { cn } from "@/lib/core/utilities";
+type ButtonVariant = "default" | "outline";
 
-type ButtonVariant =
-  | "default"
-  | "destructive"
-  | "outline"
-  | "secondary"
-  | "ghost"
-  | "link"
-  | "nav"
-  | "select";
-
-type ButtonSize = "default" | "sm" | "lg" | "icon" | "clear";
+type ButtonSize = "default" | "lg";
 
 export type ButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -21,59 +11,35 @@ export type ButtonProps = Omit<
 > & {
   variant?: ButtonVariant;
   size?: ButtonSize;
-  selected?: boolean;
   eventName?: string;
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,box-shadow] cursor-pointer disabled:pointer-events-none disabled:opacity-50 outline-none [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4 [&_svg]:shrink-0";
+  "inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-[background-color,border-color,color,scale] duration-150 ease-(--ease-out-strong) motion-safe:active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4 [&_svg]:shrink-0";
 
 const sizeClass: Record<ButtonSize, string> = {
-  clear: "",
-  default: "h-10 px-4 py-2 has-[>svg]:px-3",
-  sm: "h-9 px-3 has-[>svg]:px-2.5",
-  lg: "h-11 px-8 has-[>svg]:px-4",
-  icon: "size-10",
+  default: "h-11 px-6",
+  lg: "h-12 px-8",
 };
 
 const variantClass: Record<ButtonVariant, string> = {
-  default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
-  destructive:
-    "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90",
+  default:
+    "bg-primary text-primary-foreground hover:bg-primary/85 active:bg-primary/75 disabled:hover:bg-primary",
   outline:
-    "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
-  secondary:
-    "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
-  ghost: "hover:bg-accent hover:text-accent-foreground",
-  link: "text-primary underline-offset-4 hover:underline",
-  nav: "p-0 pt-2 pb-6 uppercase font-mono tracking-widest text-xs bg-transparent",
-  select: "rounded-lg px-3 py-3 border",
+    "border border-input hover:border-foreground hover:bg-accent hover:text-accent-foreground active:bg-accent",
 };
-
-type ButtonVariantsProps = Pick<
-  ButtonProps,
-  "className" | "selected" | "size" | "variant"
->;
 
 export const buttonVariants = ({
   className,
   variant = "default",
   size = "default",
-  selected = false,
-}: ButtonVariantsProps = {}) =>
-  cn(
-    base,
-    sizeClass[size],
-    variantClass[variant],
-    selected && "ring-2 ring-primary",
-    className,
-  );
+}: Pick<ButtonProps, "className" | "size" | "variant">) =>
+  cn(base, sizeClass[size], variantClass[variant], className);
 
 export default function Button({
   className,
-  variant = "default",
-  size = "default",
-  selected = false,
+  variant,
+  size,
   type = "button",
   eventName,
   onClick,
@@ -87,10 +53,9 @@ export default function Button({
 
   return (
     <button
-      data-slot="button"
       type={type}
-      onClick={typeof window !== "undefined" ? handleClick : undefined}
-      className={buttonVariants({ className, variant, size, selected })}
+      onClick={handleClick}
+      className={buttonVariants({ className, variant, size })}
       {...props}
     />
   );

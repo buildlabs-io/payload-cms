@@ -1,6 +1,12 @@
 {
+  "user": {
+    "name": "Demo Admin",
+    "email": "admin@admin.com",
+    "password": "admin"
+  },
   "siteSettings": {
     "general": {
+      "siteName": "Studio Forma",
       "logo": "__logo__"
     },
     "popup": {
@@ -279,17 +285,6 @@
               "social": false
             }
           ]
-        },
-        {
-          "blockType": "content",
-          "columns": [
-            {
-              "size": "full",
-              "richText": {
-                "__richText": "© 2026 Studio Forma. כל הזכויות שמורות.\nאתר זה נבנה כדוגמה (Demo) להדגמת יכולות Payload CMS. שם העסק, הצוות, הפרויקטים ופרטי הקשר אינם אמיתיים."
-              }
-            }
-          ]
         }
       ]
     }
@@ -521,7 +516,7 @@
                 "direction": "ltr",
                 "format": "center",
                 "indent": 0,
-                "tag": "h3",
+                "tag": "h2",
                 "version": 1
               },
               {
@@ -660,8 +655,33 @@
         },
         {
           "blockName": "Services",
-          "blockType": "htmlEmbed",
-          "contentHtml": "<div id=\"services\" style=\"padding: 4.5rem 1.5rem; direction: rtl;\">\n  <h2 class=\"text-foreground\" style=\"text-align: center; margin: 0 0 2.75rem; font-size: 1.9rem; font-weight: 700; font-family: Georgia, 'Times New Roman', serif;\">מה אנחנו עושים</h2>\n\n  <div style=\"display: flex; flex-wrap: wrap; gap: 1.75rem; justify-content: center; max-width: 72rem; margin: 0 auto;\">\n\n    <div class=\"bg-card border border-border\" style=\"flex: 1 1 280px; max-width: 360px; border-radius: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08);\">\n      <img src=\"https://images.unsplash.com/photo-1603901622056-0a5bee231395?q=80&w=900&auto=format&fit=crop\" alt=\"תכנון ועיצוב מחדש\" style=\"width: 100%; height: 12rem; object-fit: cover; display: block;\" />\n      <div style=\"padding: 1.5rem;\">\n        <h3 class=\"text-foreground\" style=\"margin: 0 0 0.6rem; font-size: 1.15rem; font-weight: 700;\">תכנון ועיצוב מחדש</h3>\n        <p class=\"text-muted-foreground\" style=\"margin: 0; font-size: 0.95rem; line-height: 1.7;\">משלב השרטוט הראשוני, דרך חלוקת החלל המדויקת ועד לבחירת כל מעטפת החומרים.</p>\n      </div>\n    </div>\n\n    <div class=\"bg-card border border-border\" style=\"flex: 1 1 280px; max-width: 360px; border-radius: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08);\">\n      <img src=\"https://images.unsplash.com/photo-1515948725-edac7b5bb0fc?q=80&w=900&auto=format&fit=crop\" alt=\"הלבשת הבית\" style=\"width: 100%; height: 12rem; object-fit: cover; display: block;\" />\n      <div style=\"padding: 1.5rem;\">\n        <h3 class=\"text-foreground\" style=\"margin: 0 0 0.6rem; font-size: 1.15rem; font-weight: 700;\">הלבשת הבית (Home Styling)</h3>\n        <p class=\"text-muted-foreground\" style=\"margin: 0; font-size: 0.95rem; line-height: 1.7;\">רענון מקיף לחללים קיימים – בחירת תאורה, טקסטיל, ריהוט ואמנות ליצירת אווירה ייחודית.</p>\n      </div>\n    </div>\n\n    <div class=\"bg-card border border-border\" style=\"flex: 1 1 280px; max-width: 360px; border-radius: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08);\">\n      <img src=\"https://images.unsplash.com/photo-1706689656095-168768dc20a5?q=80&w=900&auto=format&fit=crop\" alt=\"עיצוב משרדים וחללי מסחר\" style=\"width: 100%; height: 12rem; object-fit: cover; display: block;\" />\n      <div style=\"padding: 1.5rem;\">\n        <h3 class=\"text-foreground\" style=\"margin: 0 0 0.6rem; font-size: 1.15rem; font-weight: 700;\">עיצוב משרדים וחללי מסחר</h3>\n        <p class=\"text-muted-foreground\" style=\"margin: 0; font-size: 0.95rem; line-height: 1.7;\">יצירת סביבת עבודה מעוררת השראה שמשקפת את האופי וה-DNA של המותג שלכם.</p>\n      </div>\n    </div>\n\n  </div>\n</div>"
+          "blockType": "content",
+          "columns": [
+            {
+              "size": "full",
+              "richText": {
+                "__richText": "## מה אנחנו עושים\nמהשרטוט הראשון ועד הפרט האחרון — ליווי מלא בכל סוג של חלל."
+              }
+            },
+            {
+              "size": "oneThird",
+              "richText": {
+                "__richText": "### תכנון ועיצוב מחדש\nמשלב השרטוט הראשוני, דרך חלוקת החלל המדויקת ועד לבחירת כל מעטפת החומרים."
+              }
+            },
+            {
+              "size": "oneThird",
+              "richText": {
+                "__richText": "### הלבשת הבית (Home Styling)\nרענון מקיף לחללים קיימים – בחירת תאורה, טקסטיל, ריהוט ואמנות ליצירת אווירה ייחודית."
+              }
+            },
+            {
+              "size": "oneThird",
+              "richText": {
+                "__richText": "### עיצוב משרדים וחללי מסחר\nיצירת סביבת עבודה מעוררת השראה שמשקפת את האופי וה-DNA של המותג שלכם."
+              }
+            }
+          ]
         },
         {
           "blockName": "Gallery",

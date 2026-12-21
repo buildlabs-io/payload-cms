@@ -1,4 +1,6 @@
-export type RichTextDirection = "ltr" | "rtl";
+import { randomBytes } from "node:crypto";
+
+type RichTextDirection = "ltr" | "rtl";
 
 type RichTextNode = {
   type: string;
@@ -12,25 +14,75 @@ type MakeRichTextOptions = {
 
 type RichTextListType = "bullet" | "number";
 
+type SeedFaqs = {
+  title: string;
+  items: { question: string; answer: string }[];
+};
+
+const BOLD_FORMAT = 1;
+const INLINE_PATTERN = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+const TABLE_DIVIDER_PATTERN = /^\|(?:\s*:?-+:?\s*\|)+$/;
+
+const makeId = () => randomBytes(12).toString("hex");
+
 const getDirection = (text: string): RichTextDirection =>
   /[\u0590-\u05ff]/.test(text) ? "rtl" : "ltr";
 
-const makeTextNode = (text: string): RichTextNode => ({
+const makeTextNode = (text: string, format = 0): RichTextNode => ({
   type: "text",
   detail: 0,
-  format: 0,
+  format,
   mode: "normal",
   style: "",
   text,
   version: 1,
 });
 
+const makeLink = (text: string, url: string, format: number): RichTextNode => ({
+  type: "link",
+  id: makeId(),
+  children: [makeTextNode(text, format)],
+  direction: getDirection(text),
+  fields: {
+    linkType: "custom",
+    newTab: /^https?:\/\//.test(url),
+    url,
+  },
+  format: "",
+  indent: 0,
+  version: 3,
+});
+
+const makeInlineNodes = (text: string, format = 0): RichTextNode[] => {
+  const nodes: RichTextNode[] = [];
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(INLINE_PATTERN)) {
+    const [source, bold, linkText, url] = match;
+
+    if (match.index > lastIndex) {
+      nodes.push(makeTextNode(text.slice(lastIndex, match.index), format));
+    }
+
+    if (bold) nodes.push(...makeInlineNodes(bold, format | BOLD_FORMAT));
+    else nodes.push(makeLink(linkText, url, format));
+
+    lastIndex = match.index + source.length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(makeTextNode(text.slice(lastIndex), format));
+  }
+
+  return nodes;
+};
+
 const makeParagraph = (
   text: string,
   direction: RichTextDirection,
 ): RichTextNode => ({
   type: "paragraph",
-  children: [makeTextNode(text)],
+  children: makeInlineNodes(text),
   direction,
   format: "",
   indent: 0,
@@ -45,7 +97,7 @@ const makeHeading = (
   direction: RichTextDirection,
 ): RichTextNode => ({
   type: "heading",
-  children: [makeTextNode(text)],
+  children: makeInlineNodes(text),
   direction,
   format: "",
   indent: 0,
@@ -61,7 +113,7 @@ const makeList = (
   type: "list",
   children: items.map((item, index) => ({
     type: "listitem",
-    children: [makeTextNode(item)],
+    children: makeInlineNodes(item),
     direction,
     format: "",
     indent: 0,
@@ -77,17 +129,64 @@ const makeList = (
   version: 1,
 });
 
+// The first row and the first column are headers.
+const makeTable = (
+  rows: string[][],
+  direction: RichTextDirection,
+): RichTextNode => ({
+  type: "table",
+  children: rows.map((cells, rowIndex) => ({
+    type: "tablerow",
+    children: cells.map((cell, columnIndex) => ({
+      type: "tablecell",
+      backgroundColor: null,
+      children: [makeParagraph(cell, direction)],
+      colSpan: 1,
+      direction,
+      format: "",
+      headerState: (rowIndex === 0 ? 1 : 0) + (columnIndex === 0 ? 2 : 0),
+      indent: 0,
+      rowSpan: 1,
+      version: 1,
+    })),
+    direction,
+    format: "",
+    indent: 0,
+    version: 1,
+  })),
+  direction,
+  format: "",
+  indent: 0,
+  version: 1,
+});
+
+const makeFaqsBlock = ({ title, items }: SeedFaqs): RichTextNode => ({
+  type: "block",
+  fields: {
+    id: makeId(),
+    blockName: "",
+    blockType: "faqs",
+    title,
+    faqs: items.map((item) => ({ id: makeId(), ...item })),
+  },
+  format: "",
+  version: 2,
+});
+
 /**
  * Converts seed text into Payload Lexical rich text.
  *
- * Each non-empty line becomes a paragraph. Markdown-style headings (`#`) and
- * consecutive bullet (`- `) or numbered (`1. `) lines become Lexical nodes.
+ * Each non-empty line becomes a paragraph. Markdown-style headings (`#`),
+ * consecutive bullet (`- `) or numbered (`1. `) lines, and table rows
+ * (`| a | b |`) become Lexical nodes. Text can hold `**bold**` and
+ * `[links](/path)`.
  */
 export function makeRichText(text: string, options: MakeRichTextOptions = {}) {
   const direction = options.direction ?? getDirection(text);
   const children: RichTextNode[] = [];
   let listItems: string[] = [];
   let listType: RichTextListType | null = null;
+  let tableRows: string[][] = [];
 
   const flushList = () => {
     if (listItems.length === 0 || !listType) return;
@@ -97,8 +196,30 @@ export function makeRichText(text: string, options: MakeRichTextOptions = {}) {
     listType = null;
   };
 
+  const flushTable = () => {
+    if (tableRows.length === 0) return;
+
+    children.push(makeTable(tableRows, direction));
+    tableRows = [];
+  };
+
   for (const rawLine of text.replace(/\r\n?/g, "\n").split("\n")) {
     const line = rawLine.trim();
+
+    if (line.startsWith("|") && line.endsWith("|")) {
+      flushList();
+      if (!TABLE_DIVIDER_PATTERN.test(line)) {
+        tableRows.push(
+          line
+            .slice(1, -1)
+            .split("|")
+            .map((cell) => cell.trim()),
+        );
+      }
+      continue;
+    }
+
+    flushTable();
 
     if (!line) {
       flushList();
@@ -129,6 +250,7 @@ export function makeRichText(text: string, options: MakeRichTextOptions = {}) {
   }
 
   flushList();
+  flushTable();
 
   return {
     root: {
@@ -142,7 +264,10 @@ export function makeRichText(text: string, options: MakeRichTextOptions = {}) {
   };
 }
 
-/** Recursively expands `{ "__richText": "..." }` values in seed fixtures. */
+/**
+ * Recursively expands `{ "__richText": "..." }` values in seed fixtures.
+ * An optional `faqs` next to it is added as a FAQ block at the end of the text.
+ */
 export function hydrateSeedRichText<T>(value: T): T {
   if (Array.isArray(value)) {
     return value.map((item) => hydrateSeedRichText(item)) as T;
@@ -157,7 +282,12 @@ export function hydrateSeedRichText<T>(value: T): T {
         ? record.direction
         : undefined;
 
-    return makeRichText(record.__richText, { direction }) as T;
+    const richText = makeRichText(record.__richText, { direction });
+    if (record.faqs) {
+      richText.root.children.push(makeFaqsBlock(record.faqs as SeedFaqs));
+    }
+
+    return richText as T;
   }
 
   return Object.fromEntries(

@@ -1,9 +1,8 @@
-import type { Block, Field } from "payload";
-
 import { RICH_TEXT_FIELD } from "@/lib/collections/fields/base-fields";
 import { link } from "@/lib/collections/fields/link";
+import type { Block, Field } from "payload";
 
-export const columnFields: Field[] = [
+const columnFields: Field[] = [
   {
     name: "size",
     type: "select",

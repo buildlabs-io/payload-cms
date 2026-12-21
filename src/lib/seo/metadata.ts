@@ -1,13 +1,20 @@
-import type { MetaInput } from "@/lib/core/types/types";
-import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 import appConfig from "@/lib/core/config";
 import { resolveMediaUrl } from "@/lib/core/utilities";
+import type { MetaInput } from "@/lib/core/types/types";
+import type { Metadata } from "next";
+
+// A page's openGraph replaces the layout's, so both spread these.
+const openGraphDefaults = {
+  siteName: appConfig.SITE_NAME,
+  locale: appConfig.LOCAL.locale.replace("-", "_"),
+};
 
 export const generateMetadataLayout = (): Metadata => {
   return {
     metadataBase: new URL(appConfig.BASE_URL),
-    openGraph: { siteName: appConfig.SITE_NAME },
+    openGraph: openGraphDefaults,
     robots: {
       index: true,
       follow: true,
@@ -38,6 +45,7 @@ export const buildMetadata = ({
   image,
   path,
   modifiedTime,
+  publishedTime,
 }: MetaInput): Metadata => {
   if (!title) {
     return {
@@ -61,12 +69,14 @@ export const buildMetadata = ({
       card: "summary_large_image",
     },
     openGraph: {
+      ...openGraphDefaults,
       title,
       description,
       url,
       ...(modifiedTime && {
         type: "article",
         modifiedTime,
+        ...(publishedTime && { publishedTime }),
       }),
       images: [
         {
@@ -80,5 +90,15 @@ export const buildMetadata = ({
     alternates: {
       canonical: url,
     },
+  };
+};
+
+/** A missing page still gets a tab title, and is kept out of search results. */
+export const notFoundMetadata = async (): Promise<Metadata> => {
+  const t = await getTranslations("general");
+
+  return {
+    title: `${t("notFoundTitle")} | ${appConfig.SITE_NAME}`,
+    robots: { index: false, follow: false },
   };
 };

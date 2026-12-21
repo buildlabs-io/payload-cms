@@ -1,32 +1,45 @@
-export default function Loading() {
+import { getTranslations } from "next-intl/server";
+
+// Shapes of a page opening and a first section, so the page does not jump when it arrives.
+export default async function Loading() {
+  const t = await getTranslations("general");
+
   return (
-    <main className="animate-pulse">
-      <section className="container py-10 md:py-16">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-6 h-12 w-2/3 rounded-md bg-neutral-200 dark:bg-neutral-800" />
-          <div className="mb-3 h-5 w-full rounded-md bg-neutral-200 dark:bg-neutral-800" />
-          <div className="mb-3 h-5 w-11/12 rounded-md bg-neutral-200 dark:bg-neutral-800" />
-          <div className="mb-8 h-5 w-8/12 rounded-md bg-neutral-200 dark:bg-neutral-800" />
+    <div role="status" aria-busy="true" className="motion-safe:animate-pulse">
+      <span className="sr-only">{t("loading")}</span>
+
+      <div aria-hidden className="container pt-section">
+        <div className="max-w-3xl">
+          <div className="mb-6 h-12 w-2/3 rounded-lg bg-muted" />
+          <div className="mb-3 h-5 w-full rounded-md bg-muted" />
+          <div className="mb-3 h-5 w-11/12 rounded-md bg-muted" />
+          <div className="mb-8 h-5 w-8/12 rounded-md bg-muted" />
 
           <div className="flex flex-wrap gap-3">
-            <div className="h-11 w-40 rounded-md bg-neutral-200 dark:bg-neutral-800" />
-            <div className="h-11 w-32 rounded-md bg-neutral-200 dark:bg-neutral-800" />
+            <div className="h-12 w-40 rounded-full bg-muted" />
+            <div className="h-12 w-32 rounded-full bg-muted" />
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="container py-6 md:py-10">
-        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
-          <div className="aspect-[16/10] rounded-2xl bg-neutral-200 dark:bg-neutral-800" />
-          <div className="flex flex-col justify-center gap-4">
-            <div className="h-8 w-40 rounded-md bg-neutral-200 dark:bg-neutral-800" />
-            <div className="h-4 w-full rounded-md bg-neutral-200 dark:bg-neutral-800" />
-            <div className="h-4 w-10/12 rounded-md bg-neutral-200 dark:bg-neutral-800" />
-            <div className="h-4 w-9/12 rounded-md bg-neutral-200 dark:bg-neutral-800" />
-            <div className="mt-2 h-10 w-36 rounded-md bg-neutral-200 dark:bg-neutral-800" />
+      <div
+        aria-hidden
+        className="container my-section grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {Array.from({ length: 3 }, (_, index) => (
+          <div
+            key={index}
+            className="overflow-hidden rounded-2xl border border-border bg-card"
+          >
+            <div className="aspect-[40/21] bg-muted" />
+            <div className="space-y-3 p-5">
+              <div className="h-5 w-2/3 rounded-md bg-muted" />
+              <div className="h-4 w-full rounded-md bg-muted" />
+              <div className="h-4 w-5/6 rounded-md bg-muted" />
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        ))}
+      </div>
+    </div>
   );
 }

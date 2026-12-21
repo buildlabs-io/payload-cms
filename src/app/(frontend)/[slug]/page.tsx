@@ -1,17 +1,16 @@
 import { notFound, redirect } from "next/navigation";
 
-import type { PropsSlug, MetaInput } from "@/lib/core/types/types";
-import type { Page } from "@/payload-types";
-import type { Metadata } from "next";
-
+import BlockList from "@/components/blocks/block-list";
 import PageHero from "@/components/blocks/heros/page-hero";
-import RenderBlocks from "@/components/blocks/render-blocks";
+import { pageBlocks } from "@/components/blocks/page-blocks";
 import { JsonLdViewScript } from "@/components/shared/elements-ssr";
 import appConfig from "@/lib/core/config";
 import DAL from "@/lib/core/dal";
 import { CollectionName } from "@/lib/core/types/types";
-import { getDecodedSlug } from "@/lib/core/utilities";
-import { buildMetadata } from "@/lib/seo/metadata";
+import { getDecodedSlug, rendersOwnH1 } from "@/lib/core/utilities";
+import { buildMetadata, notFoundMetadata } from "@/lib/seo/metadata";
+import type { PropsSlug, MetaInput } from "@/lib/core/types/types";
+import type { Metadata } from "next";
 
 export const dynamic = "force-static";
 
@@ -19,9 +18,10 @@ export async function generateMetadata({
   params,
 }: PropsSlug): Promise<Metadata> {
   const slug = await getDecodedSlug(params);
-  const page = (await DAL.queryPageBySlug(slug)) as Page;
+  const page = await DAL.queryPageBySlug(slug);
+  if (!page) return notFoundMetadata();
   return buildMetadata({
-    ...(page?.meta ?? {}),
+    ...page.meta,
     path: slug === appConfig.HOME_SLUG ? "" : slug,
   } as MetaInput);
 }
@@ -35,11 +35,11 @@ export default async function PagePage({ params }: PropsSlug) {
     notFound();
   }
   return (
-    <article className="py-1">
+    <article>
       <JsonLdViewScript collection={CollectionName.pages} entity={page} />
-      <h1 className="sr-only">{page.title}</h1>
+      {!rendersOwnH1(page) && <h1 className="sr-only">{page.title}</h1>}
       <PageHero {...page.hero} />
-      <RenderBlocks blocks={page.layout} />
+      <BlockList components={pageBlocks} blocks={page.layout} />
     </article>
   );
 }

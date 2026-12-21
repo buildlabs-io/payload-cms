@@ -1,5 +1,3 @@
-import type { GlobalConfig } from "payload";
-
 import { RichTextBlock } from "@/components/blocks/Content/config";
 import { HtmlEmbed } from "@/components/blocks/HtmlEmbed/config";
 import { footerBlocks, headerBlocks } from "@/components/blocks/layout/config";
@@ -7,6 +5,7 @@ import { adminOnlyAccess } from "@/lib/collections/fields/base-fields";
 import { link } from "@/lib/collections/fields/link";
 import { revalidate } from "@/lib/collections/hooks";
 import { AppConst } from "@/lib/core/types/types";
+import type { GlobalConfig } from "payload";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
@@ -22,6 +21,15 @@ export const SiteSettings: GlobalConfig = {
           name: "general",
           label: "General",
           fields: [
+            {
+              name: "siteName",
+              label: "Site name",
+              type: "text",
+              admin: {
+                description:
+                  "Shown in the footer. Empty uses NEXT_PUBLIC_SITE_NAME.",
+              },
+            },
             {
               name: "logo",
               label: "Logo",

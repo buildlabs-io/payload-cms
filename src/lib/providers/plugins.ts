@@ -4,10 +4,6 @@ import { seoPlugin } from "@payloadcms/plugin-seo";
 import { s3Storage } from "@payloadcms/storage-s3";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 
-import type { Blog, Page } from "@/payload-types";
-import type { GenerateTitle, GenerateURL } from "@payloadcms/plugin-seo/types";
-import type { Plugin } from "payload";
-
 import { fullLexical } from "@/lib/collections/fields/base-fields";
 import {
   revalidateDeleteRedirects,
@@ -16,6 +12,9 @@ import {
 import appConfig from "@/lib/core/config";
 import { CollectionName } from "@/lib/core/types/types";
 import { adminTranslationsPlugin } from "@/lib/intl/admin";
+import type { Blog, Page } from "@/payload-types";
+import type { GenerateTitle, GenerateURL } from "@payloadcms/plugin-seo/types";
+import type { Plugin } from "payload";
 
 const generateTitle: GenerateTitle<Blog | Page> = ({ doc }) => doc.title;
 
@@ -43,13 +42,6 @@ const createCollections = <T>(
     uploadCollections.map((collection) => [collection, getOptions(collection)]),
   ) as Record<UploadCollection, T>;
 
-const getVercelCollectionOptions = (collection: UploadCollection) => ({
-  prefix: `${appConfig.BUCKET_PREFIX}/${collection}`,
-  ...(appConfig.STORAGE_URL
-    ? { disablePayloadAccessControl: true as const }
-    : {}),
-});
-
 const getS3CollectionOptions = (collection: UploadCollection) => ({
   disableLocalStorage: true,
   disablePayloadAccessControl: true as const,
@@ -65,6 +57,13 @@ const getS3CollectionOptions = (collection: UploadCollection) => ({
 
     return `${appConfig.STORAGE_URL}/${key}`;
   },
+});
+
+const getVercelCollectionOptions = (collection: UploadCollection) => ({
+  prefix: `${appConfig.BUCKET_PREFIX}/${collection}`,
+  ...(appConfig.STORAGE_URL
+    ? { disablePayloadAccessControl: true as const }
+    : {}),
 });
 
 if (appConfig.STORAGE_PROVIDER === "vercel") {

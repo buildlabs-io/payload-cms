@@ -1,97 +1,86 @@
-import type { Page } from "@/payload-types";
-import type { ReactNode } from "react";
-
 import CMSLink from "@/components/ui/cms-link";
 import ImageVideo from "@/components/ui/image-video";
 import RichText from "@/components/ui/rich-text";
-import { cn } from "@/lib/core/utilities";
+import type { Page } from "@/payload-types";
 
-type LowImpactHeroType = {
-  children?: ReactNode;
-  richText?: Page["hero"]["richText"];
-};
+type Hero = Page["hero"];
 
-export const LowImpactHero = ({ children, richText }: LowImpactHeroType) => {
-  return (
-    <div className="container">
-      <div className="max-w-[48rem]">
-        {children ? (
-          children
-        ) : richText ? (
-          <RichText data={richText} enableGutter={false} />
-        ) : null}
-      </div>
-    </div>
-  );
-};
-
-const renderLinks = (
-  links: NonNullable<Page["hero"]>["links"] = [],
-  centered = false,
-) => {
-  if (!links || !links.length) return null;
+const HeroLinks = ({ links }: Pick<Hero, "links">) => {
+  if (!links?.length) return null;
 
   return (
-    <ul className={cn("flex gap-4", centered && "md:justify-center")}>
-      {links.map(({ link }, i) => (
-        <li key={i}>
-          <CMSLink {...link} />
+    <ul className="mt-8 flex flex-wrap gap-3">
+      {links.map(({ id, link }, index) => (
+        <li key={id ?? index}>
+          <CMSLink size="lg" {...link} />
         </li>
       ))}
     </ul>
   );
 };
 
-export const MediumImpactHero = ({ links, media, richText }: Page["hero"]) => {
-  return (
-    <div>
-      <div className="container mb-8">
-        {richText && (
-          <RichText className="mb-6" data={richText} enableGutter={false} />
-        )}
-        {renderLinks(links)}
-      </div>
+const LowImpactHero = ({ richText }: Hero) => (
+  <div className="container pt-section">
+    {richText && (
+      <RichText
+        className="max-w-[48rem]"
+        data={richText}
+        enableGutter={false}
+      />
+    )}
+  </div>
+);
 
-      <div className="container">
-        {media && typeof media === "object" && (
-          <div>
-            <ImageVideo
-              className="-mx-4 md:-mx-8 2xl:-mx-16"
-              imgClassName=""
-              priority
-              resource={media}
-            />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-export const HighImpactHero = ({ links, media, richText }: Page["hero"]) => {
+const MediumImpactHero = ({ links, media, richText }: Hero) => {
   return (
-    <div
-      className="relative isolate min-h-[70vh]   overflow-hidden text-white px-4"
-      data-theme="dark"
-    >
+    <div className="container pt-section">
+      {richText && <RichText data={richText} enableGutter={false} />}
+      <HeroLinks links={links} />
+
       {media && typeof media === "object" && (
         <ImageVideo
-          fill
-          className="absolute inset-0 -z-10 h-full w-full"
-          imgClassName="object-cover"
+          className="mt-10 overflow-hidden rounded-2xl border border-border"
+          imgClassName="h-auto w-full"
           priority
           resource={media}
         />
       )}
+    </div>
+  );
+};
 
-      <div className="absolute inset-0 -z-10 bg-black/40" />
+const HighImpactHero = ({ links, media, richText }: Hero) => {
+  return (
+    <div
+      data-theme="dark"
+      className="band relative isolate flex flex-col-reverse overflow-hidden border-t-0 lg:block"
+    >
+      {media && typeof media === "object" && (
+        // Under the text on mobile, behind it on desktop.
+        <div className="relative aspect-[3/2] lg:absolute lg:inset-y-0 lg:left-0 lg:-z-10 lg:aspect-auto lg:w-full">
+          <ImageVideo
+            fill
+            className="absolute inset-y-0 left-0 w-full lg:w-[92%]"
+            imgClassName="object-cover object-left"
+            priority
+            resource={media}
+            size="100vw"
+          />
+          {/* Keeps the text side dark, whatever image is uploaded. */}
+          <div className="absolute inset-0 bg-linear-to-b from-band to-transparent to-40% lg:from-36% lg:to-62% ltr:lg:bg-linear-to-r rtl:lg:bg-linear-to-l" />
+        </div>
+      )}
 
-      <div className="relative z-10 mx-auto flex min-h-[80vh] w-full max-w-6xl items-center">
-        <div className="mb-8 max-w-[45rem] mx-auto">
+      <div className="container flex items-center pt-14 pb-6 lg:min-h-[min(46rem,88svh)] lg:py-16">
+        <div className="max-w-xl">
           {richText && (
-            <RichText className="mb-6" data={richText} enableGutter={false} />
+            <RichText
+              className="hero-text is-display check-list"
+              data={richText}
+              enableGutter={false}
+            />
           )}
-          {renderLinks(links, true)}
+          <HeroLinks links={links} />
         </div>
       </div>
     </div>
@@ -104,14 +93,10 @@ const heroes = {
   mediumImpact: MediumImpactHero,
 };
 
-export default function PageHero(props: Page["hero"]) {
-  const { type } = props || {};
+export default function PageHero(props: Hero) {
+  if (props.type === "none") return null;
 
-  if (!type || type === "none") return null;
-
-  const HeroToRender = heroes[type];
-
-  if (!HeroToRender) return null;
+  const HeroToRender = heroes[props.type];
 
   return <HeroToRender {...props} />;
 }

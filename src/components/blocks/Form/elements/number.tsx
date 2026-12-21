@@ -1,10 +1,10 @@
-import Error from "./error";
-import Width from "./width";
+import Input from "@/components/ui/input";
+import Field, { fieldAria, PHONE_INPUT } from "./field";
 
 import type { FormField, RegisteredFieldProps } from "./types";
 
-import Input from "@/components/ui/input";
-import Label from "@/components/ui/label";
+// A phone saved as a number field would lose its leading 0 and refuse dashes or "+".
+const isPhone = (name: string) => /phone|tel/i.test(name);
 
 export default function Number({
   name,
@@ -15,27 +15,26 @@ export default function Number({
   required,
   width,
 }: FormField<"number"> & RegisteredFieldProps) {
-  return (
-    <Width width={width}>
-      <Label htmlFor={name}>
-        {label}
+  const phone = isPhone(name);
 
-        {required && (
-          <span className="required">
-            * <span className="sr-only">(required)</span>
-          </span>
-        )}
-      </Label>
+  return (
+    <Field {...{ errors, label, name, required, width }}>
       <Input
         defaultValue={defaultValue ?? undefined}
         id={name}
-        type="number"
+        {...(phone
+          ? PHONE_INPUT
+          : {
+              type: "number",
+              inputMode: "decimal",
+              className: "tabular-nums",
+            })}
+        {...fieldAria(name, errors)}
         {...register(name, {
           required: required ?? false,
-          valueAsNumber: true,
+          valueAsNumber: !phone,
         })}
       />
-      {errors[name] && <Error name={name} />}
-    </Width>
+    </Field>
   );
 }

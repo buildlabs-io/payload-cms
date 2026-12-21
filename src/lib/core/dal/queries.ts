@@ -1,17 +1,6 @@
-import configPromise from "@payload-config";
 import { unstable_cache } from "next/cache";
 import { draftMode } from "next/headers";
 import { getPayload as initPayload, type PayloadRequest } from "payload";
-
-import type {
-  Media,
-  SeoMedia,
-  Page,
-  Blog,
-  Redirect,
-  SiteSetting,
-  User,
-} from "@/payload-types";
 
 import BaseDal from "@/lib/core/dal/base-dal";
 import {
@@ -22,10 +11,19 @@ import {
   type SitemapItem,
 } from "@/lib/core/types/types";
 import { getRevalidateTag } from "@/lib/core/utilities";
+import configPromise from "@payload-config";
+import type {
+  Media,
+  SeoMedia,
+  Page,
+  Blog,
+  Redirect,
+  SiteSetting,
+  User,
+} from "@/payload-types";
 
 type PayloadInstance = Awaited<ReturnType<typeof initPayload>>;
 type PayloadFindArgs = Parameters<PayloadInstance["find"]>[0];
-type PayloadFindGlobalArgs = Parameters<PayloadInstance["findGlobal"]>[0];
 
 export default class Queries extends BaseDal {
   private static instance: PayloadInstance | null = null;
@@ -40,7 +38,7 @@ export default class Queries extends BaseDal {
   private static cache<T>(fn: () => Promise<T>, key: string, tag: string) {
     return unstable_cache(fn, [key], {
       revalidate: false,
-      tags: [getRevalidateTag(tag)],
+      tags: [getRevalidateTag(tag), AppConst.CACHE_TAG_ALL],
     });
   }
 
@@ -55,50 +53,18 @@ export default class Queries extends BaseDal {
     tag: string;
     cache?: boolean;
   }): Promise<T[]> {
-    if (!cache) {
+    const find = async () => {
       const payload = await Queries.getPayload();
-      const res = await payload.find({
-        collection,
-        ...params,
-      });
+      const { docs } = await payload.find({ collection, ...params });
 
-      return res.docs as T[];
-    }
+      return docs as T[];
+    };
+
+    if (!cache) return find();
 
     return Queries.cache(
-      async () => {
-        const payload = await Queries.getPayload();
-        const res = await payload.find({
-          collection,
-          ...params,
-        });
-
-        return res.docs as T[];
-      },
+      find,
       `${collection}-${tag}-${JSON.stringify(params)}`,
-      tag,
-    )();
-  }
-
-  private static async runPayloadGlobal<T>({
-    params,
-    tag,
-    cache = true,
-  }: {
-    params: PayloadFindGlobalArgs;
-    tag: string;
-    cache?: boolean;
-  }): Promise<T> {
-    if (!cache) {
-      return (await (await Queries.getPayload()).findGlobal(params)) as T;
-    }
-
-    return Queries.cache(
-      async () => {
-        const payload = await Queries.getPayload();
-        return (await payload.findGlobal(params)) as T;
-      },
-      `global-${tag}-${JSON.stringify(params)}`,
       tag,
     )();
   }
@@ -106,13 +72,11 @@ export default class Queries extends BaseDal {
   static async queryCurrentUser(req: Request): Promise<User | null> {
     try {
       const payload = await Queries.getPayload();
-
-      const user = await payload.auth({
+      const { user } = await payload.auth({
         req: req as unknown as PayloadRequest,
         headers: req.headers,
       });
-
-      return (user?.user as User) ?? null;
+      return (user as User) ?? null;
     } catch {
       return null;
     }
@@ -197,6 +161,7 @@ export default class Queries extends BaseDal {
     depth = 0,
     select?: Record<string, true>,
   ): Promise<T | null> {
+    // An editor previewing a draft sees the latest version, uncached.
     const { isEnabled: draft } = await draftMode();
 
     const docs = await Queries.runPayloadFind<T>({
@@ -271,6 +236,7 @@ export default class Queries extends BaseDal {
         },
         select: {
           slug: true,
+          title: true,
           updatedAt: true,
         },
       },
@@ -287,12 +253,13 @@ export default class Queries extends BaseDal {
   }
 
   static querySiteSettings(): Promise<SiteSetting> {
-    return Queries.runPayloadGlobal<SiteSetting>({
-      tag: AppConst.CACHE_TAG_GENERAL,
-      params: {
-        slug: "site-settings",
-        depth: 2,
+    return Queries.cache(
+      async () => {
+        const payload = await Queries.getPayload();
+        return payload.findGlobal({ slug: "site-settings", depth: 2 });
       },
-    });
+      "global-site-settings",
+      AppConst.CACHE_TAG_GENERAL,
+    )();
   }
 }

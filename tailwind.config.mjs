@@ -6,24 +6,20 @@ const config = {
         DEFAULT: {
           css: [
             {
+              // Width comes from the layout or the component, never from prose.
+              maxWidth: "none",
               "--tw-prose-body": "var(--foreground)",
               "--tw-prose-headings": "var(--foreground)",
+              // Dark mode too: plain white would disappear on the gold panel.
+              "--tw-prose-invert-headings": "var(--foreground)",
+              "--tw-prose-invert-bold": "var(--foreground)",
+              "--tw-prose-invert-links": "var(--foreground)",
               h1: {
-                fontWeight: "normal",
-                marginBottom: "0.25em",
-              },
-            },
-          ],
-        },
-        base: {
-          css: [
-            {
-              h1: {
-                fontSize: "2.5rem",
-              },
-              h2: {
-                fontSize: "1.25rem",
-                fontWeight: 600,
+                fontWeight: 700,
+                letterSpacing: "-0.02em",
+                lineHeight: 1.1,
+                marginBottom: "0.35em",
+                textWrap: "balance",
               },
             },
           ],

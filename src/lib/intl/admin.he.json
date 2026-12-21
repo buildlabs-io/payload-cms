@@ -104,18 +104,6 @@
       "singular": "טופס",
       "plural": "בלוקי טופס"
     },
-    "gallery": {
-      "singular": "גלריה",
-      "plural": "גלריות"
-    },
-    "htmlEmbed": {
-      "singular": "הטמעת HTML",
-      "plural": "הטמעות HTML"
-    },
-    "mediaBlock": {
-      "singular": "מדיה",
-      "plural": "בלוקי מדיה"
-    },
     "footerNav": {
       "singular": "ניווט",
       "plural": "ניווט"
@@ -131,6 +119,18 @@
     "themeToggle": {
       "singular": "כפתור שינוי ערכת נושא",
       "plural": "כפתורי שינוי ערכת נושא"
+    },
+    "gallery": {
+      "singular": "גלריה",
+      "plural": "גלריות"
+    },
+    "htmlEmbed": {
+      "singular": "הטמעת HTML",
+      "plural": "הטמעות HTML"
+    },
+    "mediaBlock": {
+      "singular": "מדיה",
+      "plural": "בלוקי מדיה"
     }
   },
   "fields": {
@@ -157,6 +157,13 @@
     "header": "כותרת עליונה",
     "navItems": "קישורי ניווט",
     "footer": "כותרת תחתונה",
+    "blocks": "בלוקים",
+    "items": "פריטים",
+    "svg": "נתוני SVG",
+    "viewBox": "תיבת תצוגה של SVG",
+    "path": "נתיב SVG",
+    "color": "צבע האייקון",
+    "social": "פרופיל חברתי",
     "phone": "טלפון",
     "email": "דוא״ל",
     "website": "אתר",
@@ -201,14 +208,7 @@
     "submissionData": "נתוני ההגשה",
     "submissionUploads": "קבצים שהועלו",
     "field": "שדה",
-    "value": "ערך",
-    "blocks": "בלוקים",
-    "items": "פריטים",
-    "svg": "נתוני SVG",
-    "viewBox": "תיבת תצוגה של SVG",
-    "path": "נתיב SVG",
-    "color": "צבע האייקון",
-    "social": "פרופיל חברתי"
+    "value": "ערך"
   },
   "arrayLabels": {
     "layout": {
@@ -278,6 +278,13 @@
     "HTML": "HTML"
   },
   "options": {
+    "neutral": "ניטרלי",
+    "black": "שחור",
+    "blue": "כחול",
+    "green": "ירוק",
+    "rose": "ורוד",
+    "amber": "ענבר",
+    "violet": "סגול",
     "reference": "קישור פנימי",
     "custom": "כתובת URL מותאמת אישית",
     "default": "ברירת מחדל",
@@ -304,14 +311,7 @@
     "302": "302 - הפניה זמנית",
     "303": "303 - מעבר ליעד אחר",
     "307": "307 - הפניה זמנית",
-    "308": "308 - הפניה קבועה",
-    "neutral": "ניטרלי",
-    "black": "שחור",
-    "blue": "כחול",
-    "green": "ירוק",
-    "rose": "ורוד",
-    "amber": "ענבר",
-    "violet": "סגול"
+    "308": "308 - הפניה קבועה"
   },
   "groups": {
     "Content": "תוכן"

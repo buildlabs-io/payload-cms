@@ -13,11 +13,13 @@ export default class SeedService {
     blog: any[];
     pages: any[];
     forms: any[];
+    user: { name: string; email: string; password: string };
   } = {
     siteSettings: {},
     blog: [],
     pages: [],
     forms: [],
+    user: { name: "", email: "", password: "" },
   };
 
   private ids: {
@@ -153,11 +155,7 @@ export default class SeedService {
 
     return this.payload.create({
       collection: "users",
-      data: {
-        name: "Demo Admin",
-        email: "admin@admin.com",
-        password: "admin",
-      },
+      data: this.mockData.user,
     });
   }
 

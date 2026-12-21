@@ -1,6 +1,12 @@
 {
+  "user": {
+    "name": "Demo Admin",
+    "email": "admin@admin.com",
+    "password": "admin"
+  },
   "siteSettings": {
     "general": {
+      "siteName": "Studio Forma",
       "logo": "__logo__"
     },
     "popup": {
@@ -279,17 +285,6 @@
               "social": false
             }
           ]
-        },
-        {
-          "blockType": "content",
-          "columns": [
-            {
-              "size": "full",
-              "richText": {
-                "__richText": "© 2026 Studio Forma. All rights reserved.\nThis website was built as a demo to showcase Payload CMS. The business name, team, projects, and contact details are not real."
-              }
-            }
-          ]
         }
       ]
     }
@@ -529,7 +524,7 @@
                 "direction": "ltr",
                 "format": "center",
                 "indent": 0,
-                "tag": "h3",
+                "tag": "h2",
                 "version": 1
               },
               {
@@ -668,8 +663,33 @@
         },
         {
           "blockName": "Services",
-          "blockType": "htmlEmbed",
-          "contentHtml": "<div id=\"services\" style=\"padding: 4.5rem 1.5rem; direction: ltr;\">\n  <h2 class=\"text-foreground\" style=\"text-align: center; margin: 0 0 2.75rem; font-size: 1.9rem; font-weight: 700; font-family: Georgia, 'Times New Roman', serif;\">What We Do</h2>\n\n  <div style=\"display: flex; flex-wrap: wrap; gap: 1.75rem; justify-content: center; max-width: 72rem; margin: 0 auto;\">\n\n    <div class=\"bg-card border border-border\" style=\"flex: 1 1 280px; max-width: 360px; border-radius: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08);\">\n      <img src=\"https://images.unsplash.com/photo-1603901622056-0a5bee231395?q=80&w=900&auto=format&fit=crop\" alt=\"Planning and redesign\" style=\"width: 100%; height: 12rem; object-fit: cover; display: block;\" />\n      <div style=\"padding: 1.5rem;\">\n        <h3 class=\"text-foreground\" style=\"margin: 0 0 0.6rem; font-size: 1.15rem; font-weight: 700;\">Planning & Redesign</h3>\n        <p class=\"text-muted-foreground\" style=\"margin: 0; font-size: 0.95rem; line-height: 1.7;\">From the first sketch, through precise space planning, to selecting every material finish.</p>\n      </div>\n    </div>\n\n    <div class=\"bg-card border border-border\" style=\"flex: 1 1 280px; max-width: 360px; border-radius: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08);\">\n      <img src=\"https://images.unsplash.com/photo-1515948725-edac7b5bb0fc?q=80&w=900&auto=format&fit=crop\" alt=\"Home styling\" style=\"width: 100%; height: 12rem; object-fit: cover; display: block;\" />\n      <div style=\"padding: 1.5rem;\">\n        <h3 class=\"text-foreground\" style=\"margin: 0 0 0.6rem; font-size: 1.15rem; font-weight: 700;\">Home Styling</h3>\n        <p class=\"text-muted-foreground\" style=\"margin: 0; font-size: 0.95rem; line-height: 1.7;\">A full refresh for existing spaces - choosing lighting, textiles, furniture and art to create a distinct atmosphere.</p>\n      </div>\n    </div>\n\n    <div class=\"bg-card border border-border\" style=\"flex: 1 1 280px; max-width: 360px; border-radius: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08);\">\n      <img src=\"https://images.unsplash.com/photo-1706689656095-168768dc20a5?q=80&w=900&auto=format&fit=crop\" alt=\"Office and commercial design\" style=\"width: 100%; height: 12rem; object-fit: cover; display: block;\" />\n      <div style=\"padding: 1.5rem;\">\n        <h3 class=\"text-foreground\" style=\"margin: 0 0 0.6rem; font-size: 1.15rem; font-weight: 700;\">Office & Commercial Design</h3>\n        <p class=\"text-muted-foreground\" style=\"margin: 0; font-size: 0.95rem; line-height: 1.7;\">Creating an inspiring work environment that reflects your brand's character and DNA.</p>\n      </div>\n    </div>\n\n  </div>\n</div>"
+          "blockType": "content",
+          "columns": [
+            {
+              "size": "full",
+              "richText": {
+                "__richText": "## What We Do\nFrom the first sketch to the last detail — full guidance for every kind of space."
+              }
+            },
+            {
+              "size": "oneThird",
+              "richText": {
+                "__richText": "### Planning & Redesign\nFrom the first sketch, through precise space planning, to selecting every material finish."
+              }
+            },
+            {
+              "size": "oneThird",
+              "richText": {
+                "__richText": "### Home Styling\nA full refresh for existing spaces - choosing lighting, textiles, furniture and art to create a distinct atmosphere."
+              }
+            },
+            {
+              "size": "oneThird",
+              "richText": {
+                "__richText": "### Office & Commercial Design\nCreating an inspiring work environment that reflects your brand's character and DNA."
+              }
+            }
+          ]
         },
         {
           "blockName": "Gallery",

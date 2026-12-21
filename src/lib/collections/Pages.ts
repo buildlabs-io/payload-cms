@@ -1,5 +1,3 @@
-import type { CollectionConfig, Field } from "payload";
-
 import { Archive } from "@/components/blocks/ArchiveBlock/config";
 import { CallToAction } from "@/components/blocks/CallToAction/config";
 import { Content, RichTextBlock } from "@/components/blocks/Content/config";
@@ -19,6 +17,7 @@ import {
 } from "@/lib/collections/fields/base-fields";
 import { makeRevalidateHooks } from "@/lib/collections/hooks";
 import { CollectionName } from "@/lib/core/types/types";
+import type { CollectionConfig, Field } from "payload";
 
 export const Pages: CollectionConfig = {
   slug: "pages",

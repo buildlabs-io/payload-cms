@@ -1,8 +1,7 @@
-import type { CollectionConfig, PayloadRequest } from "payload";
-
 import { adminOnlyAccess } from "@/lib/collections/fields/base-fields";
 import { revalidate } from "@/lib/collections/hooks";
 import { CollectionName } from "@/lib/core/types/types";
+import type { CollectionConfig, PayloadRequest } from "payload";
 
 const revalidateBlogFromComment = async (
   doc: { blog?: number | { id?: number } | null },

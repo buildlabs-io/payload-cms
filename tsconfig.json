@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "strict": true,
-    "baseUrl": ".",
     "target": "ES2022",
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "module": "ESNext",
@@ -35,5 +34,5 @@
     ".next/dev/types/**/*.ts",
     "next.config.ts"
   ],
-  "exclude": ["node_modules", "seed", "other", "src/app/(payload)"]
+  "exclude": ["node_modules", "seed", "src/app/(payload)"]
 }

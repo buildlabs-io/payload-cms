@@ -5,35 +5,116 @@
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is([data-theme='dark'] *));
-@custom-variant sm (@media (width >= theme(--breakpoint-sm)));
-@custom-variant md (@media (width >= theme(--breakpoint-md)));
-@custom-variant lg (@media (width >= theme(--breakpoint-lg)));
-@custom-variant xl (@media (width >= theme(--breakpoint-xl)));
-@custom-variant 2xl (@media (width >= theme(--breakpoint-2xl)));
-@source inline("col-start-1");
-@source inline("col-span-3");
-@source inline("grid-cols-4");
-@source inline("lg:grid-cols-12");
-@source inline("col-span-4");
-@source inline("md:col-span-2");
-@source inline("md:col-span-4");
 
-@source inline("lg:col-span-4");
-@source inline("lg:col-span-6");
-@source inline("lg:col-span-8");
-@source inline("lg:col-span-12");
-
-@source inline("gap-y-8");
-@source inline("gap-x-16");
 @theme {
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 86rem;
+
+  /* The one gap between page sections: my-section, py-section, space-y-section. */
+  --spacing-section: clamp(4rem, 2.75rem + 4vw, 6rem);
+
+  /* Heading steps. Every page uses these, so the same role has the same size everywhere. */
+  --text-display: clamp(2.5rem, 1.5rem + 3.9vw, 4.25rem);
+  --text-display--line-height: 1.04;
+  --text-title: clamp(2.125rem, 1.6rem + 2vw, 3.25rem);
+  --text-title--line-height: 1.1;
+  --text-section: clamp(1.75rem, 1.3rem + 1.7vw, 2.75rem);
+  --text-section--line-height: 1.12;
+}
+
+/* Heading roles. Utilities, so a page can still adjust them with Tailwind classes. */
+@utility section-title {
+  margin-bottom: 1rem;
+  font-size: var(--text-section);
+  font-weight: 700;
+  line-height: var(--text-section--line-height);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility page-title {
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: var(--text-title--line-height);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Base looks that a page can still adjust with Tailwind classes. */
+@layer components {
+  .icon-button {
+    @apply inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border transition-[background-color,border-color,color,scale] duration-150 ease-(--ease-out-strong) active:bg-accent motion-safe:active:scale-[0.96];
+  }
+
+  @media (hover: hover) {
+    .icon-button:hover {
+      @apply border-current bg-accent;
+    }
+  }
+
+  /* Full-width navy area. Set data-theme="dark" on the same element. */
+  .band {
+    @apply bg-band text-foreground;
+  }
+
+  /* On a navy page the band and the page are the same color, so the band gets an edge. */
+  .band:is([data-theme="dark"] *) {
+    border-block: 1px solid var(--border);
+  }
+
+  /* Text on gold is navy in both themes. */
+  .cta-panel {
+    --foreground: var(--ink);
+    --muted-foreground: oklch(32% 0.05 165deg);
+    --primary: var(--ink);
+    --primary-foreground: oklch(98.5% 0 0deg);
+    --background: transparent;
+    --border: oklch(20% 0.04 165deg / 25%);
+    --input: oklch(20% 0.04 165deg / 45%);
+    --accent: oklch(20% 0.04 165deg / 8%);
+    --accent-foreground: var(--ink);
+    --ring: var(--ink);
+    --brand: var(--ink);
+
+    @apply flex flex-col gap-8 rounded-3xl bg-gold p-7 text-foreground md:flex-row md:items-center md:justify-between md:p-12;
+  }
+
+  .content-card {
+    @apply flex flex-col rounded-2xl border border-border bg-card p-6 lg:p-7;
+  }
+
+  .content-card-label {
+    @apply mb-6 block text-xs font-bold tracking-[0.12em] text-brand uppercase tabular-nums;
+  }
+
+  /* A heading at the start, the content next to it on wide screens (process, FAQ, forms). */
+  .split {
+    @apply grid gap-x-16 gap-y-8 lg:grid-cols-[4fr_7fr];
+  }
+
+  .split-aside {
+    @apply lg:sticky lg:top-28 lg:self-start;
+  }
 }
 
 @layer utilities {
+  /* In the utilities layer, so it replaces Tailwind's own container. */
+  .container {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @variant md {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
   .carousel-item {
     min-width: 0;
     flex: 0 0 86%;
@@ -51,113 +132,390 @@
     }
   }
 
-  .icon-button {
-    @apply inline-flex size-11 cursor-pointer items-center justify-center rounded-xl border shadow-sm transition-colors;
+  /* Rich text headings: these beat the prose sizes. */
+  .section-intro h2 {
+    @apply section-title;
   }
 
-  .icon-button:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+  :is(.section-intro, .hero-text) h1 {
+    @apply page-title;
   }
 
-  .theme-toggle {
-    @apply border-neutral-300 bg-white;
+  .section-intro :is(p, li) {
+    @apply text-muted-foreground;
   }
 
-  .theme-toggle:hover {
-    @apply bg-neutral-100 shadow-md;
+  .section-intro p {
+    max-width: 65ch;
   }
 
-  [data-theme="dark"] .theme-toggle {
-    @apply border-neutral-700 bg-neutral-900;
-  }
-
-  [data-theme="dark"] .theme-toggle:hover {
-    @apply bg-neutral-800;
-  }
-
-  .container {
-    width: 100%;
-    margin-inline: auto;
-    padding-inline: 1rem;
-  }
-
-  @variant sm {
-    .container {
-      max-width: var(--breakpoint-sm);
-    }
-  }
-
-  @variant md {
-    .container {
-      max-width: var(--breakpoint-md);
-      padding-inline: 2rem;
-    }
-  }
-
+  /* A title with text next to it: the title stays at the start, the text moves to the other side. */
   @variant lg {
-    .container {
-      max-width: var(--breakpoint-lg);
+    .section-intro.is-wide:has(> h2 + p) {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      column-gap: 4rem;
+    }
+
+    .section-intro.is-wide:has(> h2 + p) > * {
+      grid-column: 2;
+    }
+
+    .section-intro.is-wide:has(> h2 + p) > h2 {
+      grid-row: 1 / span 20;
+      grid-column: 1;
+      margin: 0;
+    }
+
+    .section-intro.is-wide:has(> h2 + p) > h2 + p {
+      margin-top: 0.375rem;
     }
   }
 
-  @variant xl {
-    .container {
-      max-width: var(--breakpoint-xl);
+  /* Only the full-width home opening uses the largest step. */
+  .hero-text.is-display h1 {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+  }
+
+  .hero-text :is(p, li) {
+    @apply text-lg text-muted-foreground;
+  }
+
+  .article-text {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+
+  .article-text > h2 {
+    margin-top: 2.5em;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .article-text > h3 {
+    font-size: 1.25rem;
+  }
+
+  /* Page titles inside rich text (terms, accessibility) use the same step as other pages. */
+  .payload-richtext.prose :where(h1) {
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+  }
+
+  .site-footer {
+    @apply mt-10 grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-[5fr_2fr_2fr_3fr];
+  }
+
+  .site-footer > :not([data-block-type="footerNav"]) {
+    @apply col-span-2 lg:col-span-1;
+  }
+
+  .site-footer > [data-block-type="content"] {
+    order: -1;
+  }
+
+  .site-footer > [data-block-type="content"] > div {
+    margin: 0;
+  }
+
+  .site-footer .container {
+    padding: 0;
+  }
+
+  .site-footer .section-intro h3 {
+    margin-top: 0;
+  }
+
+  .prose a {
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  @media (hover: hover) {
+    .prose a:hover {
+      color: var(--brand);
     }
   }
 
-  @variant 2xl {
-    .container {
-      max-width: var(--breakpoint-2xl);
+  .prose :is(h2, h3) {
+    scroll-margin-top: 6rem;
+  }
+
+  .card-text :is(h2, h3) {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .card-text :is(p, li) {
+    @apply text-muted-foreground;
+  }
+
+  .card-text p {
+    margin-block: 0.5rem 0;
+  }
+
+  .card-text ul {
+    margin: 0;
+  }
+
+  .card-text ul > li {
+    margin: 0;
+    padding-block: 0.625rem;
+  }
+
+  .card-text ul > li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  .check-list,
+  .card-text,
+  .section-intro {
+    ul {
+      padding: 0;
+      list-style: none;
     }
+
+    ul > li {
+      position: relative;
+      padding-inline: 1.875rem 0;
+    }
+
+    /* The "check" icon from Lucide. */
+    ul > li::before {
+      position: absolute;
+      inset-inline-start: 0;
+      width: 1.125rem;
+      height: 1lh;
+      background: var(--brand);
+      content: "";
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+  }
+
+  .rich-table {
+    @apply my-8 overflow-x-auto rounded-2xl border border-border bg-card text-base text-foreground;
+  }
+
+  .rich-table table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    border-collapse: collapse;
+  }
+
+  .rich-table :is(th, td) {
+    padding: 0.75rem clamp(0.625rem, 2vw, 1rem);
+    border-top: 1px solid var(--border);
+    line-height: 1.5;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  @media (width < 40rem) {
+    .rich-table {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .rich-table th {
+    font-weight: 700;
+  }
+
+  .rich-table tr:first-child > * {
+    border-top: 0;
+  }
+
+  .rich-table th[scope="col"] {
+    @apply bg-secondary text-secondary-foreground;
+  }
+
+  .rich-table a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+  }
+
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+
+  /* The close button sits exactly where the menu button was. */
+  .mobile-menu {
+    @apply m-0 h-dvh max-h-none w-[min(22rem,88vw)] max-w-none flex-col overscroll-contain bg-background px-5 pt-3.5 pb-5 text-foreground open:flex md:px-8;
+
+    inset-inline: 0 auto;
+  }
+
+  .popup {
+    @apply m-auto max-h-[85dvh] w-[min(92vw,42rem)] max-w-none overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl;
+  }
+
+  :is(.mobile-menu, .popup)::backdrop {
+    background: var(--scrim);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+
+    /* Opens in 220ms, closes faster: the answer is wanted, its removal is not. */
+    .faq-item::details-content {
+      transition:
+        block-size 160ms var(--ease-out-strong),
+        content-visibility 160ms allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      transition-duration: 220ms;
+    }
+
+    /* The menu comes from the side of its button, and leaves faster than it enters. */
+    .mobile-menu,
+    .mobile-menu::backdrop,
+    .popup,
+    .popup::backdrop {
+      transition:
+        translate 160ms var(--ease-out-strong),
+        scale 160ms var(--ease-out-strong),
+        opacity 160ms var(--ease-out-strong),
+        overlay 160ms allow-discrete,
+        display 160ms allow-discrete;
+    }
+
+    :is(.mobile-menu, .popup)[open],
+    :is(.mobile-menu, .popup)[open]::backdrop {
+      transition-duration: 260ms;
+    }
+
+    .mobile-menu:not([open]) {
+      translate: var(--menu-side) 0;
+    }
+
+    /* The message grows from where it stays, so it reads as arriving, not sliding. */
+    .popup:not([open]) {
+      opacity: 0;
+      scale: 0.96;
+    }
+
+    :is(.mobile-menu, .popup):not([open])::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      .mobile-menu[open] {
+        translate: var(--menu-side) 0;
+      }
+
+      .popup[open] {
+        opacity: 0;
+        scale: 0.96;
+      }
+
+      :is(.mobile-menu, .popup)[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* Reduced motion: no sliding or growing, the panels only fade. */
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu,
+    .mobile-menu::backdrop,
+    .popup,
+    .popup::backdrop {
+      transition:
+        opacity 160ms ease,
+        overlay 160ms allow-discrete,
+        display 160ms allow-discrete;
+    }
+
+    :is(.mobile-menu, .popup):not([open]),
+    :is(.mobile-menu, .popup):not([open])::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      :is(.mobile-menu, .popup)[open],
+      :is(.mobile-menu, .popup)[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
+  /* HTML from the editor sets sizes inline, so only the weight is added here. */
+  .html-embed :is(h2, h3) {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 }
 
 :root {
-  --background: oklch(100% 0 0deg);
-  --foreground: oklch(14.5% 0 0deg);
-  --card: oklch(96.5% 0.005 265deg);
+  color-scheme: light;
+  --background: oklch(97.4% 0.005 165deg);
+  --foreground: oklch(20% 0.04 165deg);
+  --card: oklch(100% 0 0deg);
+  --band: oklch(20% 0.045 165deg);
+  --gold: oklch(76% 0.115 50deg);
+  --ink: oklch(20% 0.04 165deg);
+  --scrim: oklch(13% 0.03 165deg / 62%);
+  --brand: oklch(52% 0.13 42deg);
   --popover: oklch(100% 0 0deg);
-  --popover-foreground: oklch(14.5% 0 0deg);
-  --primary: oklch(20.5% 0 0deg);
+  --popover-foreground: oklch(20% 0.04 165deg);
+  --primary: oklch(22% 0.05 165deg);
   --primary-foreground: oklch(98.5% 0 0deg);
-  --secondary: oklch(97% 0 0deg);
-  --secondary-foreground: oklch(20.5% 0 0deg);
-  --muted: oklch(88% 0 0deg);
-  --muted-foreground: oklch(55.6% 0 0deg);
-  --accent: oklch(97% 0 0deg);
-  --accent-foreground: oklch(20.5% 0 0deg);
-  --destructive: oklch(57.7% 0.245 27.325deg);
-  --destructive-foreground: oklch(57.7% 0.245 27.325deg);
-  --border: oklch(92.2% 0 0deg);
-  --input: oklch(92.2% 0 0deg);
-  --ring: oklch(70.8% 0 0deg);
-  --radius: 0.625rem;
+  --secondary: oklch(93.5% 0.011 165deg);
+  --secondary-foreground: oklch(20% 0.04 165deg);
+  --muted: oklch(90% 0.012 165deg);
+  --muted-foreground: oklch(45% 0.03 165deg);
+  --accent: oklch(93.5% 0.011 165deg);
+  --accent-foreground: oklch(20% 0.04 165deg);
+  --destructive: oklch(53% 0.21 27deg);
+  --border: oklch(88.5% 0.013 165deg);
+  --input: oklch(62% 0.025 165deg);
+  --ring: oklch(52% 0.13 42deg);
+  --radius: 0.75rem;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --success: oklch(78% 0.08 200deg);
   --warning: oklch(89% 0.1 75deg);
   --error: oklch(75% 0.15 25deg);
 }
 
 [data-theme="dark"] {
-  --background: oklch(14.5% 0 0deg);
-  --foreground: oklch(98.5% 0 0deg);
-  --card: oklch(17% 0 0deg);
-  --popover: oklch(14.5% 0 0deg);
-  --popover-foreground: oklch(98.5% 0 0deg);
-  --primary: oklch(98.5% 0 0deg);
-  --primary-foreground: oklch(20.5% 0 0deg);
-  --secondary: oklch(26.9% 0 0deg);
-  --secondary-foreground: oklch(98.5% 0 0deg);
-  --muted: oklch(32% 0 0deg);
-  --muted-foreground: oklch(70.8% 0 0deg);
-  --accent: oklch(26.9% 0 0deg);
-  --accent-foreground: oklch(98.5% 0 0deg);
-  --destructive: oklch(39.6% 0.141 25.723deg);
-  --destructive-foreground: oklch(63.7% 0.237 25.331deg);
-  --border: oklch(26.9% 0 0deg);
-  --input: oklch(26.9% 0 0deg);
-  --ring: oklch(43.9% 0 0deg);
+  color-scheme: dark;
+  --background: oklch(15.5% 0.03 165deg);
+  --foreground: oklch(96.5% 0.006 165deg);
+  --card: oklch(21.5% 0.042 165deg);
+  --band: oklch(18.5% 0.042 165deg);
+  --gold: oklch(76% 0.115 50deg);
+  --brand: oklch(76% 0.11 50deg);
+  --popover: oklch(19% 0.038 165deg);
+  --popover-foreground: oklch(96.5% 0.006 165deg);
+  --primary: oklch(76% 0.115 50deg);
+  --primary-foreground: oklch(20% 0.04 165deg);
+  --secondary: oklch(26% 0.045 165deg);
+  --secondary-foreground: oklch(96.5% 0.006 165deg);
+  --muted: oklch(29% 0.042 165deg);
+  --muted-foreground: oklch(76% 0.028 165deg);
+  --accent: oklch(27% 0.045 165deg);
+  --accent-foreground: oklch(96.5% 0.006 165deg);
+  --destructive: oklch(72% 0.17 25deg);
+  --border: oklch(31% 0.04 165deg);
+  --input: oklch(55% 0.04 165deg);
+  --ring: oklch(76% 0.115 50deg);
   --success: oklch(28% 0.1 200deg);
   --warning: oklch(35% 0.08 70deg);
   --error: oklch(45% 0.1 25deg);
@@ -167,6 +525,10 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-band: var(--band);
+  --color-gold: var(--gold);
+  --color-ink: var(--ink);
+  --color-brand: var(--brand);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -178,11 +540,9 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
@@ -191,48 +551,70 @@
   --color-error: var(--error);
 }
 
+[dir="ltr"] {
+  --menu-side: -100%;
+}
+
+[dir="rtl"] {
+  --menu-side: 100%;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
 
+  html {
+    accent-color: var(--brand);
+    caret-color: var(--brand);
+    scroll-padding-top: 6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: var(--ink);
+  }
+
+  a,
+  button,
+  summary,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-background text-foreground min-h-[100vh] flex flex-col;
-    font-family:
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      Helvetica,
-      Arial,
-      "Apple Color Emoji",
-      "Segoe UI Emoji",
-      "Segoe UI Symbol",
-      sans-serif;
+    font-family: var(--font-hebrew), var(--font-latin), system-ui, sans-serif;
+  }
+
+  /* Numbers line up in dates, prices and counts. */
+  time,
+  td {
+    font-variant-numeric: tabular-nums;
   }
 
   a,
   input,
   button,
   textarea,
-  select {
-    @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-50;
+  select,
+  summary,
+  [tabindex="0"] {
+    @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
-  html[data-theme="dark"] a,
-  html[data-theme="dark"] input,
-  html[data-theme="dark"] button,
-  html[data-theme="dark"] textarea,
-  html[data-theme="dark"] select {
-    @apply focus-visible:ring-neutral-600 focus-visible:ring-offset-neutral-900;
+  iframe {
+    color-scheme: light;
   }
 }
-html {
-  opacity: 0;
-}
 
-html[data-theme="dark"],
-html[data-theme="light"] {
-  opacity: initial;
+html:has(dialog[open]) {
+  overflow: hidden;
 }

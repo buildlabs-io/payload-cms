@@ -1,10 +1,15 @@
-import Error from "./error";
-import Width from "./width";
+import Input from "@/components/ui/input";
+import Field, { fieldAria, PHONE_INPUT } from "./field";
 
 import type { FormField, RegisteredFieldProps } from "./types";
+import type { InputHTMLAttributes } from "react";
 
-import Input from "@/components/ui/input";
-import Label from "@/components/ui/label";
+// Lets phones show the right keyboard and browsers fill in known details.
+const INPUT_HINTS: Record<string, InputHTMLAttributes<HTMLInputElement>> = {
+  "full-name": { autoComplete: "name" },
+  authorName: { autoComplete: "name" },
+  phone: PHONE_INPUT,
+};
 
 export default function Text({
   name,
@@ -16,23 +21,15 @@ export default function Text({
   width,
 }: FormField<"text"> & RegisteredFieldProps) {
   return (
-    <Width width={width}>
-      <Label htmlFor={name}>
-        {label}
-
-        {required && (
-          <span className="required">
-            * <span className="sr-only">(required)</span>
-          </span>
-        )}
-      </Label>
+    <Field {...{ errors, label, name, required, width }}>
       <Input
         defaultValue={defaultValue ?? undefined}
         id={name}
         type="text"
+        {...fieldAria(name, errors)}
+        {...INPUT_HINTS[name]}
         {...register(name, { required: required ?? false })}
       />
-      {errors[name] && <Error name={name} />}
-    </Width>
+    </Field>
   );
 }

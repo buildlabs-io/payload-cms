@@ -1,50 +1,42 @@
-"use client";
+import { useEffect } from "react";
 
-import { useCallback, useEffect, useState } from "react";
+import { AppConst } from "@/lib/core/types/types";
 
-export const themeLocalStorageKey = "payload-theme";
-export const defaultTheme: Theme = "light";
+type Theme = "dark" | "light";
 
-export type Theme = "dark" | "light";
+const applyTheme = (theme: Theme) => {
+  document.documentElement.dataset.theme = theme;
+};
 
-export interface ThemeContextType {
-  setTheme: (theme: Theme) => void;
-  theme: Theme;
-}
+const toggleTheme = () => {
+  const next =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
 
-const isValidTheme = (value: string | null): value is Theme =>
-  value === "dark" || value === "light";
-
-const getStoredTheme = (): Theme => {
+  applyTheme(next);
   try {
-    const stored = localStorage.getItem(themeLocalStorageKey);
-    return isValidTheme(stored) ? stored : defaultTheme;
+    localStorage.setItem(AppConst.THEME_KEY, next);
   } catch {
-    return defaultTheme;
+    // Storage is blocked: the theme changes, but is not remembered.
   }
 };
 
-export const useTheme = (): ThemeContextType => {
-  const [theme, setThemeState] = useState<Theme>(() => getStoredTheme());
-
-  const setTheme = useCallback((next: Theme) => {
-    localStorage.setItem(themeLocalStorageKey, next);
-    document.documentElement.setAttribute("data-theme", next);
-    setThemeState(next);
-  }, []);
-
+/** Makes every `[data-theme-toggle]` button switch between light and dark, and follows a switch made in another tab. */
+export default function useThemeToggle() {
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === themeLocalStorageKey) {
-        const next = getStoredTheme();
-        setThemeState(next);
-        document.documentElement.setAttribute("data-theme", next);
-      }
+    const onClick = ({ target }: MouseEvent) => {
+      if (target instanceof Element && target.closest("[data-theme-toggle]"))
+        toggleTheme();
+    };
+    const onStorage = ({ key, newValue }: StorageEvent) => {
+      if (key === AppConst.THEME_KEY)
+        applyTheme(newValue === "dark" ? "dark" : "light");
     };
 
+    document.addEventListener("click", onClick);
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
-
-  return { theme, setTheme };
-};
+}

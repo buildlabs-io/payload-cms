@@ -1,9 +1,9 @@
 import Link from "next/link";
 
+import { buttonVariants, type ButtonProps } from "@/components/ui/button";
+import { getDocPath } from "@/lib/core/utilities";
 import type { Blog, Page } from "@/payload-types";
 import type { ReactNode } from "react";
-
-import { buttonVariants, type ButtonProps } from "@/components/ui/button";
 
 type CMSLinkType = {
   appearance?: "inline" | ButtonProps["variant"] | null;
@@ -20,49 +20,47 @@ type CMSLinkType = {
   url?: string | null;
 };
 
+const getLinkHref = ({
+  reference,
+  type,
+  url,
+}: Pick<CMSLinkType, "reference" | "type" | "url">) =>
+  type === "reference" &&
+  typeof reference?.value === "object" &&
+  reference.value.slug
+    ? getDocPath(reference.relationTo, reference.value.slug)
+    : url;
+
 export default function CMSLink({
   type,
-  appearance: appearanceFromProps,
+  appearance,
   children,
   className,
   label,
   newTab,
   reference,
-  size: sizeFromProps,
+  size,
   url,
 }: CMSLinkType) {
-  const appearance = appearanceFromProps ?? "inline";
-
-  const href =
-    type === "reference" &&
-    typeof reference?.value === "object" &&
-    reference.value.slug
-      ? `${reference.relationTo !== "pages" ? `/${reference.relationTo}` : ""}/${reference.value.slug}`
-      : url;
+  const href = getLinkHref({ reference, type, url });
 
   if (!href) return null;
 
-  const size: ButtonProps["size"] =
-    appearance === "link" ? "clear" : (sizeFromProps ?? undefined);
-
-  const newTabProps = newTab
-    ? { rel: "noopener noreferrer", target: "_blank" }
-    : {};
-
-  if (appearance === "inline") {
-    return (
-      <Link className={className} href={href} {...newTabProps}>
-        {label}
-        {children}
-      </Link>
-    );
-  }
+  const isButton = appearance && appearance !== "inline";
 
   return (
     <Link
-      className={buttonVariants({ className, size, variant: appearance })}
+      className={
+        isButton
+          ? buttonVariants({
+              className,
+              size: size ?? undefined,
+              variant: appearance,
+            })
+          : className
+      }
       href={href}
-      {...newTabProps}
+      {...(newTab && { rel: "noopener noreferrer", target: "_blank" })}
     >
       {label}
       {children}

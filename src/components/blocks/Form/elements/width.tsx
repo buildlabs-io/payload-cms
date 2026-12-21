@@ -2,17 +2,11 @@ import type { ReactNode } from "react";
 
 type WidthProps = {
   children: ReactNode;
-  className?: string;
-  width?: number | string | null;
+  width?: number | null;
 };
 
-export default function Width({ children, className, width }: WidthProps) {
+export default function Width({ children, width }: WidthProps) {
   return (
-    <div
-      className={className}
-      style={{ maxWidth: width ? `${width}%` : undefined }}
-    >
-      {children}
-    </div>
+    <div style={{ maxWidth: width ? `${width}%` : undefined }}>{children}</div>
   );
 }

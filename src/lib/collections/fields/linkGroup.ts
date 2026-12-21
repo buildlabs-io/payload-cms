@@ -1,31 +1,17 @@
+import { deepMerge } from "@/lib/core/utilities";
 import { link } from "./link";
 
-import type { LinkAppearances } from "./link";
-import type { ArrayField, Field } from "payload";
+import type { ArrayField } from "payload";
 
-import { deepMerge } from "@/lib/core/utilities";
-
-type LinkGroupType = (options?: {
-  appearances?: LinkAppearances[] | false;
-  overrides?: Partial<ArrayField>;
-}) => Field;
-
-export const linkGroup: LinkGroupType = ({
-  appearances,
-  overrides = {},
-} = {}) => {
-  const generatedLinkGroup: Field = {
+export const linkGroup = (overrides: Partial<ArrayField> = {}) => {
+  const links: ArrayField = {
     name: "links",
     type: "array",
-    fields: [
-      link({
-        appearances,
-      }),
-    ],
+    fields: [link()],
     admin: {
       initCollapsed: true,
     },
   };
 
-  return deepMerge(generatedLinkGroup, overrides);
+  return deepMerge(links, overrides);
 };

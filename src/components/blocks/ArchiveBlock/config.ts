@@ -1,6 +1,5 @@
-import type { Block, Field } from "payload";
-
 import { RICH_TEXT_FIELD } from "@/lib/collections/fields/base-fields";
+import type { Block, Field } from "payload";
 
 export const Archive: Block = {
   slug: "archive",

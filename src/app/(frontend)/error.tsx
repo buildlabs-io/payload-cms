@@ -1,31 +1,27 @@
 "use client";
 
+import { RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import Button from "@/components/ui/button";
 
+// Same frame as the 404 page, so both dead ends look like one family.
 export default function Error({ reset }: { reset: () => void }) {
   const t = useTranslations("general");
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-xl border border-neutral-200 bg-white p-8 text-center shadow-sm dark:border-neutral-800 dark:bg-black">
-        <h2 className="text-2xl font-semibold">
-          {t("somethingWentWrongTitle")}
-        </h2>
-
-        <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
+    <div className="container flex min-h-[60vh] flex-col items-center justify-center py-section text-center">
+      <div role="alert">
+        <h1 className="page-title">{t("somethingWentWrongTitle")}</h1>
+        <p className="mx-auto mt-4 max-w-[40ch] text-lg text-pretty text-muted-foreground">
           {t("somethingWentWrongDescription")}
         </p>
-
-        <Button
-          onClick={reset}
-          variant="nav"
-          className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
-        >
-          {t("tryAgain")}
-        </Button>
       </div>
+
+      <Button onClick={reset} size="lg" className="mt-8">
+        <RotateCcw aria-hidden className="size-5" />
+        {t("tryAgain")}
+      </Button>
     </div>
   );
 }

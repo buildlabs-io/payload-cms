@@ -2,22 +2,28 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { buttonVariants } from "@/components/ui/button";
+import { notFoundMetadata } from "@/lib/seo/metadata";
+
+export const generateMetadata = notFoundMetadata;
 
 export default async function NotFound() {
   const t = await getTranslations("general");
 
   return (
-    <div className="container flex min-h-[60vh] flex-col items-center justify-center text-center py-24">
-      <div className="space-y-4">
-        <h1 className="text-6xl font-bold tracking-tight">404</h1>
-        <p className="text-muted-foreground text-lg">{t("pageNotFound")}</p>
-      </div>
+    <div className="container flex min-h-[60vh] flex-col items-center justify-center py-section text-center">
+      <h1 className="text-[clamp(5rem,4rem+6vw,8rem)] leading-none font-bold tracking-tight text-brand tabular-nums">
+        404
+      </h1>
+      <p className="mt-4 max-w-[40ch] text-lg text-pretty text-muted-foreground">
+        {t("pageNotFound")}
+      </p>
 
-      <div className="mt-8">
-        <Link className={buttonVariants()} href="/">
-          {t("goHome")}
-        </Link>
-      </div>
+      <Link
+        className={buttonVariants({ className: "mt-8", size: "lg" })}
+        href="/"
+      >
+        {t("goHome")}
+      </Link>
     </div>
   );
 }

@@ -1,30 +1,21 @@
 import { Highlight, themes } from "prism-react-renderer";
 
-import { cn } from "@/lib/core/utilities";
+import type { CodeBlock as CodeBlockProps } from "@/payload-types";
 
-export type CodeBlockProps = {
-  code: string;
-  language: string;
-  blockType: "code";
-};
-
-export default function CodeBlock({
-  className,
-  code,
-  language,
-}: CodeBlockProps & {
-  className?: string;
-}) {
+export default function CodeBlock({ code, language }: CodeBlockProps) {
   if (!code) return null;
 
   return (
-    <div dir="ltr" className={cn(className, "not-prose")}>
+    // Code is always shown on navy, with the dark theme's colors.
+    <div dir="ltr" data-theme="dark" className="not-prose">
       <Highlight code={code} language={language} theme={themes.vsDark}>
         {({ getLineProps, getTokenProps, tokens }) => (
-          <pre className="overflow-x-auto rounded border border-border bg-black p-4 text-xs">
+          <pre className="overflow-x-auto rounded-2xl border border-border bg-band p-5 text-sm leading-relaxed">
             {tokens.map((line, i) => (
               <div key={i} {...getLineProps({ line })}>
-                <span className="mr-4 select-none text-white/25">{i + 1}</span>
+                <span className="me-4 inline-block min-w-[2ch] text-end text-muted-foreground tabular-nums select-none">
+                  {i + 1}
+                </span>
                 {line.map((token, key) => (
                   <span key={key} {...getTokenProps({ token })} />
                 ))}

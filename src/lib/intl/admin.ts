@@ -1,10 +1,8 @@
-import adminHe from "./admin.he.json";
-
-import type { Block, Config, Field, Plugin } from "payload";
-
 import { Banner } from "@/components/blocks/Banner/config";
 import { Code } from "@/components/blocks/Code/config";
 import appConfig from "@/lib/core/config";
+import adminHe from "./admin.he.json";
+import type { Block, Config, Field, Plugin } from "payload";
 
 type EntityLabels = {
   plural: string;

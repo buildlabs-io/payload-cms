@@ -1,12 +1,3 @@
-import type {
-  Blog,
-  FaqsBlock,
-  Media,
-  Page,
-  SeoMedia,
-  SiteSetting,
-} from "@/payload-types";
-
 import appConfig from "@/lib/core/config";
 import {
   CollectionName,
@@ -16,10 +7,19 @@ import {
 } from "@/lib/core/types/types";
 import {
   extractRichTextText,
+  getDocPath,
   getSizedVariant,
   resolveMediaUrl,
   type MediaVariant,
 } from "@/lib/core/utilities";
+import type {
+  Blog,
+  FaqsBlock,
+  Media,
+  Page,
+  SeoMedia,
+  SiteSetting,
+} from "@/payload-types";
 
 type JsonLdNode = Record<string, unknown>;
 type JsonLdCollection = CollectionName.pages | CollectionName.blog;
@@ -29,6 +29,10 @@ const SCHEMA_CONTEXT = "https://schema.org";
 const siteUrl = new URL("/", appConfig.BASE_URL).toString();
 const organizationId = `${siteUrl}#organization`;
 const websiteId = `${siteUrl}#website`;
+const breadcrumbLabels = {
+  en: { home: "Home", blog: "Blog" },
+  he: { home: "בית", blog: "מאמרים" },
+}[appConfig.LOCAL.lang];
 
 const createGraph = (...nodes: Array<JsonLdNode | undefined>) => ({
   "@context": SCHEMA_CONTEXT,
@@ -66,28 +70,24 @@ const createBreadcrumbs = (
 ): JsonLdNode => ({
   "@type": "BreadcrumbList",
   "@id": `${url}#breadcrumbs`,
-  itemListElement: [{ name: "Home", url: siteUrl }, ...items].map(
-    (item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    }),
-  ),
+  itemListElement: [
+    { name: breadcrumbLabels.home, url: siteUrl },
+    ...items,
+  ].map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: item.name,
+    item: item.url,
+  })),
 });
 
-const getBlogIndexUrl = () => createAbsoluteUrl(CollectionName.blog);
+const getDocUrl = (collection: string, slug: string) =>
+  createAbsoluteUrl(getDocPath(collection, slug));
 
-const getBlogArticleUrl = (slug: string) =>
-  createAbsoluteUrl(`${CollectionName.blog}/${encodeURIComponent(slug)}`);
-
-const getPageUrl = (slug: string) =>
-  slug === appConfig.HOME_SLUG ? siteUrl : createAbsoluteUrl(slug);
-
-const createPersonNode = (name?: string | null): JsonLdNode => ({
-  "@type": "Person",
-  name,
-});
+const createAuthorNode = (name: string): JsonLdNode =>
+  /^צוות\s|\steam$/i.test(name)
+    ? { "@type": "Organization", name, url: siteUrl }
+    : { "@type": "Person", name };
 
 const createBlogPostingNode = (
   article: Blog,
@@ -103,32 +103,27 @@ const createBlogPostingNode = (
   image: createImageObject(article.meta.image, "og"),
   datePublished: article.publishedAt || article.createdAt,
   dateModified: article.updatedAt,
-  author: createPersonNode(article.author),
+  author: createAuthorNode(article.author),
   publisher: { "@id": organizationId },
 });
 
 const createItemListNode = ({
-  description,
   id,
   items,
   name,
-  order = "https://schema.org/ItemListUnordered",
   url,
 }: {
-  description?: string;
   id: string;
   items: Array<{ item: JsonLdNode; url: string }>;
   name: string;
-  order?: string;
   url: string;
 }): JsonLdNode => ({
   "@type": "ItemList",
   "@id": id,
   name,
-  ...(description ? { description } : {}),
   url,
   numberOfItems: items.length,
-  itemListOrder: order,
+  itemListOrder: "https://schema.org/ItemListUnordered",
   itemListElement: items.map((entry, index) => ({
     "@type": "ListItem",
     position: index + 1,
@@ -139,9 +134,7 @@ const createItemListNode = ({
 
 const createCardNode = ({ relationTo, value }: CardDocData) => {
   const isBlogArticle = relationTo === CollectionName.blog;
-  const url = isBlogArticle
-    ? getBlogArticleUrl(value.slug)
-    : getPageUrl(value.slug);
+  const url = getDocUrl(relationTo, value.slug);
   const image =
     typeof value.meta.image === "object"
       ? createImageObject(value.meta.image, "og")
@@ -171,22 +164,11 @@ const isResolvedArchiveBlock = (
   "items" in block &&
   Array.isArray(block.items);
 
-const getResolvedArchiveBlocks = (
-  page: PageJsonLdEntity,
-): ResolvedArchiveBlock[] => {
-  const archiveBlocks: ResolvedArchiveBlock[] = [];
-
-  for (const block of page.layout) {
-    if (isResolvedArchiveBlock(block) && block.items.length > 0) {
-      archiveBlocks.push(block);
-    }
-  }
-
-  return archiveBlocks;
-};
-
 const createArchiveItemLists = (page: PageJsonLdEntity, pageUrl: string) => {
-  const archiveBlocks = getResolvedArchiveBlocks(page);
+  // Spread first: a filter on the union of two array types loses the type guard.
+  const archiveBlocks = [...page.layout]
+    .filter(isResolvedArchiveBlock)
+    .filter((block) => block.items.length > 0);
 
   return archiveBlocks.map((block, index) => {
     const intro = extractRichTextText(block.introContent);
@@ -203,7 +185,7 @@ const createArchiveItemLists = (page: PageJsonLdEntity, pageUrl: string) => {
 
 const createPageJsonLd = (page: PageJsonLdEntity) => {
   const isHome = page.slug === appConfig.HOME_SLUG;
-  const url = getPageUrl(page.slug);
+  const url = getDocUrl(CollectionName.pages, page.slug);
   const title = page.meta.title;
   const image = createImageObject(page.meta.image, "og");
   const archiveItemLists = createArchiveItemLists(page, url);
@@ -245,13 +227,16 @@ const createPageJsonLd = (page: PageJsonLdEntity) => {
 };
 
 const createBlogArticleJsonLd = (article: Blog) => {
-  const url = getBlogArticleUrl(article.slug);
+  const url = getDocUrl(CollectionName.blog, article.slug);
   const title = article.meta.title;
   const image = createImageObject(article.meta.image, "og");
   const content = extractRichTextText(article.content);
   const webpageId = `${url}#webpage`;
   const breadcrumbs = createBreadcrumbs(url, [
-    { name: "Blog", url: getBlogIndexUrl() },
+    {
+      name: breadcrumbLabels.blog,
+      url: createAbsoluteUrl(CollectionName.blog),
+    },
     { name: title, url },
   ]);
   const articleNode = createBlogPostingNode(article, url, title);
@@ -347,7 +332,7 @@ export const createJsonLdSite = (settings: SiteSetting) => {
 export const createJsonLdFaq = (faqs: FaqsBlock["faqs"], title: string) => ({
   "@context": SCHEMA_CONTEXT,
   "@type": "FAQPage",
-  ...(title ? { name: `${title} FAQ` } : {}),
+  ...(title ? { name: title } : {}),
   mainEntity: (faqs ?? []).map((item) => ({
     "@type": "Question",
     name: item.question,

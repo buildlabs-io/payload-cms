@@ -127,7 +127,7 @@ export default function HtmlEmbedBlock({
 
       {html ? (
         <div
-          className="w-full overflow-hidden"
+          className="html-embed w-full overflow-x-clip"
           style={{
             minHeight: "100%",
             marginTop: html.includes("iframe") ? "-2.2rem" : undefined,

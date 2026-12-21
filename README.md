@@ -146,10 +146,9 @@ Clone the repo and start a local PostgreSQL with Docker:
 docker run --name payload-cms-db \
   -e POSTGRES_USER=admin \
   -e POSTGRES_PASSWORD=admin \
-  -e POSTGRES_DB=payload \
   -p 5446:5432 \
-  -v payload-cms-data:/var/lib/postgresql/data \
-  -d postgres:17
+  -v payload-cms-data-19:/var/lib/postgresql \
+  -d postgres:19-alpine
 ```
 
 Create a `.env` file based on [`.env.example`](.env.example) and configure your environment variables, then install and run:

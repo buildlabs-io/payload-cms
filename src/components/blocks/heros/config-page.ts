@@ -1,7 +1,6 @@
-import type { Field } from "payload";
-
 import { BASE_RICH_TEXT } from "@/lib/collections/fields/base-fields";
 import { linkGroup } from "@/lib/collections/fields/linkGroup";
+import type { Field } from "payload";
 
 export const pageHero: Field = {
   name: "hero",
@@ -37,11 +36,7 @@ export const pageHero: Field = {
       label: false,
     } as Field,
 
-    linkGroup({
-      overrides: {
-        maxRows: 2,
-      },
-    }),
+    linkGroup({ maxRows: 2 }),
     {
       name: "media",
       type: "upload",

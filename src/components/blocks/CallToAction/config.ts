@@ -1,7 +1,6 @@
-import type { Field, Block } from "payload";
-
 import { BASE_RICH_TEXT } from "@/lib/collections/fields/base-fields";
 import { linkGroup } from "@/lib/collections/fields/linkGroup";
+import type { Field, Block } from "payload";
 
 export const CallToAction: Block = {
   slug: "cta",
@@ -11,12 +10,7 @@ export const CallToAction: Block = {
       ...BASE_RICH_TEXT,
       label: false,
     } as Field,
-    linkGroup({
-      appearances: ["default", "outline"],
-      overrides: {
-        maxRows: 2,
-      },
-    }),
+    linkGroup({ maxRows: 2 }),
   ],
   labels: {
     plural: "Calls to Action",

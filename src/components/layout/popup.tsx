@@ -1,82 +1,69 @@
-"use client";
-
-import { useEffect, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { IoClose } from "react-icons/io5";
-
-import type { SiteSetting } from "@/payload-types";
+import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { AppConst } from "@/lib/core/types/types";
+import type { SiteSetting } from "@/payload-types";
 
+const DAY_MS = 1000 * 60 * 60 * 24;
+
+export type PopupProps = Pick<
+  NonNullable<SiteSetting["popup"]>,
+  "delaySeconds" | "repeatDays"
+> & { content: ReactNode };
+
+/** A native dialog: it keeps focus inside, closes on Escape and returns focus when it closes. */
 export default function Popup({
-  popup,
   content,
-}: {
-  popup: NonNullable<SiteSetting["popup"]>;
-  content: ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
+  delaySeconds,
+  repeatDays,
+}: PopupProps) {
+  const t = useTranslations("general");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const close = () => dialogRef.current?.close();
 
   useEffect(() => {
-    if (popup.delaySeconds < 1) return;
+    if (delaySeconds < 1) return;
 
     const lastShown = localStorage.getItem(AppConst.POPUP_LAST_SHOWN_KEY);
-
-    if (lastShown) {
-      const daysSince =
-        (Date.now() - new Date(lastShown).getTime()) / (1000 * 60 * 60 * 24);
-
-      if (daysSince < popup.repeatDays) return;
-    }
+    if (
+      lastShown &&
+      (Date.now() - new Date(lastShown).getTime()) / DAY_MS < repeatDays
+    )
+      return;
 
     const timeout = setTimeout(() => {
-      setOpen(true);
+      dialogRef.current?.showModal();
       localStorage.setItem(
         AppConst.POPUP_LAST_SHOWN_KEY,
         new Date().toISOString(),
       );
-    }, popup.delaySeconds * 1000);
+    }, delaySeconds * 1000);
 
     return () => clearTimeout(timeout);
-  }, [popup.delaySeconds, popup.repeatDays]);
+  }, [delaySeconds, repeatDays]);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  if (!open) return null;
-  return createPortal(
-    <div className="fixed inset-0 z-[999]">
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label={t("popup")}
+      className="popup"
+      onClick={({ target }) => {
+        // A click on the dialog itself is a click on its backdrop.
+        if (target === dialogRef.current) close();
+      }}
+    >
       <button
-        className="absolute inset-0 bg-black/60"
-        onClick={() => setOpen(false)}
+        aria-label={t("close")}
+        autoFocus
+        className="icon-button absolute end-3 top-3 z-10 bg-popover"
+        onClick={close}
         type="button"
-      />
+      >
+        <X className="size-5" />
+      </button>
 
-      <div className="absolute left-1/2 top-1/2 max-h-[85vh] w-[min(92vw,42rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white shadow-2xl">
-        <button
-          className="absolute left-3 top-3 z-[100] cursor-pointer rounded-full border border-black/10 bg-white p-2 shadow-sm hover:bg-gray-100"
-          onClick={() => setOpen(false)}
-          type="button"
-        >
-          <IoClose className="size-6" />
-        </button>
-
-        <div className="-my-4">{content}</div>
-      </div>
-    </div>,
-    document.body,
+      <div className="-my-4">{content}</div>
+    </dialog>
   );
 }

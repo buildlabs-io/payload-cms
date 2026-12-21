@@ -1,12 +1,23 @@
-import type { SiteSetting } from "@/payload-types";
+import BlockList from "@/components/blocks/block-list";
+import { Logo } from "@/components/shared/elements-ssr";
+import appConfig from "@/lib/core/config";
+import type { Media, SiteSetting } from "@/payload-types";
 
-import RenderBlocks from "@/components/blocks/render-blocks";
+export default function Footer({ settings }: { settings: SiteSetting }) {
+  const { footer, general } = settings;
 
-export default function Footer({ footer }: { footer: SiteSetting["footer"] }) {
   return (
-    <footer className="mt-auto  p-4">
-      <div className="container border-t pt-4 border-foreground/30 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4 [&>div]:col-span-full [&>div[data-block-type=footerNav]]:col-span-1 [&_.container]:max-w-none [&_.container]:px-0">
-        <RenderBlocks blocks={footer?.blocks ?? []} isPage={false} />
+    <footer data-theme="dark" className="band mt-auto border-b-0">
+      <div className="container pt-16 pb-8 lg:pt-20">
+        <Logo resource={general.logo as Media} />
+
+        <div className="site-footer">
+          <BlockList blocks={footer?.blocks ?? []} />
+        </div>
+
+        <p className="mt-14 border-t border-border pt-6 text-sm text-muted-foreground">
+          © 2027 {general.siteName || appConfig.SITE_NAME}
+        </p>
       </div>
     </footer>
   );

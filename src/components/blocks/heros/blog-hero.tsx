@@ -1,51 +1,45 @@
+import { CalendarDays, Clock, UserRound } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import type { Blog, Media } from "@/payload-types";
-
-import ImageVideo from "@/components/ui/image-video";
+import SplitHero from "@/components/blocks/heros/split-hero";
 import { formatDate } from "@/lib/core/utilities";
+import type { Blog, Media } from "@/payload-types";
 
 export default async function BlogHero({ article }: { article: Blog }) {
   const t = await getTranslations("blog");
+  const facts = [
+    { id: "author", icon: UserRound, text: article.author },
+    {
+      id: "publishedAt",
+      icon: CalendarDays,
+      text: (
+        <time dateTime={article.publishedAt!}>
+          {formatDate.dayMonthYear(article.publishedAt!)}
+        </time>
+      ),
+    },
+    {
+      id: "readTime",
+      icon: Clock,
+      text: t("minutes", { count: article.readTime }),
+    },
+  ];
+
   return (
-    <div className="relative max-w-5xl mx-auto  flex items-end">
-      <div className="container relative z-10 pb-8 text-white">
-        <h1 className="mb-6 text-3xl md:text-5xl lg:text-6xl">
-          {article.title}
-        </h1>
+    <SplitHero image={article.heroImage as Media | null}>
+      <h1 className="page-title">{article.title}</h1>
 
-        <div className="flex flex-row justify-between gap-4 md:justify-start md:gap-16">
-          <div className="flex flex-col gap-1">
-            <p className="text-sm">{t("author")}</p>
-            <p>{article.author}</p>
+      <dl className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-muted-foreground">
+        {facts.map(({ icon: Icon, id, text }) => (
+          <div key={id} className="flex items-center gap-2">
+            <dt>
+              <Icon className="size-4 text-brand" aria-hidden />
+              <span className="sr-only">{t(id)}</span>
+            </dt>
+            <dd>{text}</dd>
           </div>
-
-          <div className="flex flex-col gap-1">
-            <p className="text-sm">{t("publishedAt")}</p>
-            <time dateTime={article.publishedAt!}>
-              {formatDate.dayMonthYear(article.publishedAt!)}
-            </time>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <p className="text-sm">{t("readTime")}</p>
-            <p>{t("minutes", { count: article.readTime })}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="min-h-[40vh] select-none">
-        {article.heroImage && (
-          <ImageVideo
-            fill
-            priority
-            imgClassName="-z-10 object-cover"
-            resource={article.heroImage as Media}
-          />
-        )}
-
-        <div className="pointer-events-none absolute bottom-0 left-0 h-1/2 w-full bg-linear-to-t from-black to-transparent" />
-      </div>
-    </div>
+        ))}
+      </dl>
+    </SplitHero>
   );
 }

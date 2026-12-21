@@ -1,34 +1,16 @@
-import React from "react";
-
+import ImageVideo from "@/components/ui/image-video";
 import type { Media, MediaBlock as MediaBlockProps } from "@/payload-types";
 
-import ImageVideo from "@/components/ui/image-video";
-import { cn } from "@/lib/core/utilities";
-
-type Props = MediaBlockProps & {
-  breakout?: boolean;
-  className?: string;
-  enableGutter?: boolean;
-  imgClassName?: string;
-};
-
-export const MediaBlock: React.FC<Props> = (props) => {
-  const { className, enableGutter = true, imgClassName, media } = props;
-
+export default function MediaBlock({
+  enableGutter = true,
+  media,
+}: MediaBlockProps & { enableGutter?: boolean }) {
   return (
-    <div
-      className={cn(
-        "",
-        {
-          container: enableGutter,
-        },
-        className,
-      )}
-    >
+    <div className={enableGutter ? "container my-section" : undefined}>
       <ImageVideo
-        imgClassName={cn("border border-border rounded-[0.8rem]", imgClassName)}
+        imgClassName="m-0 h-auto w-full rounded-2xl border border-border"
         resource={media as Media}
       />
     </div>
   );
-};
+}

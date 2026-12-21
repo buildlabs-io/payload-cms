@@ -13,26 +13,44 @@
     "email": "Email",
     "comment": "Comment",
     "send_comment": "Send Comment",
-    "comment_submitted_successfully": "Your comment was submitted successfully."
+    "comment_submitted_successfully": "Your comment was submitted successfully.",
+    "contactTitle": "Planning a website, store or system?",
+    "contactText": "Tell us in a few sentences what you need. A short intro call, no strings attached.",
+    "contactButton": "Let's talk",
+    "contents": "In this article"
   },
   "blocks": {
     "gallery": {
-      "previous": "Previous image",
-      "next": "Next image",
       "select_image": "Select image"
     },
     "form": {
       "required": "This field is required",
-      "submitError": "Something went wrong."
+      "submitError": "Something went wrong.",
+      "invalidEmail": "Enter a valid email address"
     }
   },
   "general": {
     "toggle_theme": "Toggle theme",
     "pageNotFound": "This page could not be found.",
+    "notFoundTitle": "Page not found",
     "goHome": "Go home",
     "somethingWentWrongTitle": "Something went wrong",
     "somethingWentWrongDescription": "There was an issue with our storefront. This may be temporary. Please try again.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "skipToContent": "Skip to content",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "popup": "Message",
+    "close": "Close",
+    "cardLink": {
+      "blog": "Read article",
+      "pages": "View page"
+    },
+    "pauseMotion": "Pause movement",
+    "playMotion": "Resume movement",
+    "emptyList": "Nothing here yet. Check back soon.",
+    "loading": "Loading…"
   },
   "accessibility": {
     "title": "Accessibility Tools",
@@ -43,6 +61,9 @@
     "zoomOut": "Decrease Text Size",
     "invert": "Invert Colors",
     "readableFont": "Readable Font",
-    "reset": "Reset"
+    "reset": "Reset",
+    "close": "Close",
+    "textSize": "Text size",
+    "noMotion": "Stop animations"
   }
 }

@@ -1,33 +1,53 @@
-import { HiPlus, HiMinus } from "react-icons/hi2";
-
-import type { FaqsBlock as FaqBlockProps } from "@/payload-types";
+import { Plus } from "lucide-react";
 
 import { JsonLd } from "@/components/shared/elements-ssr";
+import { cn } from "@/lib/core/utilities";
 import { createJsonLdFaq } from "@/lib/seo/jsonld";
+import type { FaqsBlock as FaqBlockProps } from "@/payload-types";
 
-export default function FaqBlock({ faqs, title }: FaqBlockProps) {
+export default function FaqBlock({
+  enableGutter = true,
+  faqs,
+  title,
+}: FaqBlockProps & { enableGutter?: boolean }) {
   if (!faqs?.length) return null;
 
   return (
     <>
       <JsonLd data={createJsonLdFaq(faqs, title || "")} />
-      <section className="container my-16 w-full !max-w-3xl mx-auto">
-        <h3 className="mt-1 mb-8 text-2xl font-medium">{title}</h3>
+      <section
+        className={
+          enableGutter ? "split container my-section" : "mt-12 text-foreground"
+        }
+      >
+        {title && (
+          <h2
+            className={cn(
+              "section-title",
+              enableGutter ? "split-aside" : "text-2xl",
+            )}
+          >
+            {title}
+          </h2>
+        )}
 
-        <div className="divide-y divide-neutral-200 dark:divide-neutral-800 border-t border-neutral-200 dark:border-neutral-800">
-          {faqs.map((item, index) => (
-            <details key={index} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5">
-                <span className="flex-1 text-base font-medium leading-snug text-neutral-900 dark:text-neutral-100">
-                  {item.question}
-                </span>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 transition-colors group-open:bg-neutral-900 dark:group-open:bg-white">
-                  <HiPlus className="h-3.5 w-3.5 text-neutral-500 group-open:hidden" />
-                  <HiMinus className="hidden h-3.5 w-3.5 text-white dark:text-neutral-900 group-open:block" />
+        {/* Ruled rows rather than boxes: a list of questions, not a set of cards. */}
+        <div className="border-t border-border">
+          {faqs.map(({ answer, id, question }, index) => (
+            <details
+              key={id ?? index}
+              className="faq-item group border-b border-border"
+            >
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4 transition-colors hover:text-brand [&::-webkit-details-marker]:hidden">
+                <h3 className="text-lg leading-snug font-bold text-pretty">
+                  {question}
+                </h3>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border text-brand transition-colors group-open:border-brand">
+                  <Plus className="size-4 group-open:rotate-45 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-out-strong)" />
                 </span>
               </summary>
-              <p className="pb-5 text-[15px] leading-7 text-neutral-500 dark:text-neutral-400 max-w-2xl">
-                {item.answer}
+              <p className="max-w-[65ch] pe-13 pb-6 leading-7 text-muted-foreground">
+                {answer}
               </p>
             </details>
           ))}

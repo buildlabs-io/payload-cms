@@ -26,29 +26,30 @@ import {
 } from "@payloadcms/richtext-lexical";
 import { slugField } from "payload";
 
+import { Banner } from "@/components/blocks/Banner/config";
+import { Code } from "@/components/blocks/Code/config";
+import { Faqs } from "@/components/blocks/Faqs/config";
+import { MediaBlock } from "@/components/blocks/MediaBlock/config";
+import appConfig from "@/lib/core/config";
+import { CollectionName } from "@/lib/core/types/types";
+import { getDocPath } from "@/lib/core/utilities";
+import type { User } from "@/payload-types";
 import type {
+  CollectionAdminOptions,
   Field,
   Access,
   AccessArgs,
   TextFieldSingleValidation,
-  CollectionAdminOptions,
 } from "payload";
 
-import { Banner } from "@/components/blocks/Banner/config";
-import { Code } from "@/components/blocks/Code/config";
-import { MediaBlock } from "@/components/blocks/MediaBlock/config";
-import appConfig from "@/lib/core/config";
-import { CollectionName } from "@/lib/core/types/types";
-import { User } from "@/payload-types";
-
-export const metaField = (name = "meta", label = "SEO") => ({
-  name,
-  label,
+export const META_FIELD = {
+  name: "meta",
+  label: "SEO",
   fields: [
     OverviewField({
-      titlePath: `${name}.title`,
-      descriptionPath: `${name}.description`,
-      imagePath: `${name}.image`,
+      titlePath: "meta.title",
+      descriptionPath: "meta.description",
+      imagePath: "meta.image",
     }),
     MetaTitleField({
       hasGenerateFn: true,
@@ -69,13 +70,11 @@ export const metaField = (name = "meta", label = "SEO") => ({
     }),
     PreviewField({
       hasGenerateFn: true,
-      titlePath: `${name}.title`,
-      descriptionPath: `${name}.description`,
+      titlePath: "meta.title",
+      descriptionPath: "meta.description",
     }),
   ],
-});
-
-export const META_FIELD = metaField();
+};
 
 const pickString = (v: unknown): string => {
   if (typeof v === "string") return v;
@@ -108,11 +107,13 @@ const slugifyMixed = (input: unknown) => {
 
   return slug || undefined;
 };
+
 export const mixedSlugField = () =>
   slugField({
     useAsSlug: "title",
     slugify: slugifyMixed,
   });
+
 export const BASE_VERSIONS = {
   drafts: {
     autosave: {
@@ -169,6 +170,7 @@ const baseFeatures: NonNullable<LexicalEditorProps["features"]> = ({
     },
   }),
 ];
+
 export const defaultLexical = lexicalEditor({
   features: baseFeatures,
 });
@@ -177,7 +179,7 @@ export const fullLexical = lexicalEditor({
   features: (args) => [
     ...baseFeatures(args),
     BlocksFeature({
-      blocks: [Banner, MediaBlock, Code],
+      blocks: [Banner, MediaBlock, Code, Faqs],
     }),
   ],
 });
@@ -196,45 +198,25 @@ export const RICH_TEXT_FIELD = {
   required: true,
 } as Field;
 
-export const generatePreviewPath = ({
-  collection,
-  slug,
-}: {
-  collection: CollectionName;
-  slug: string;
-}) => {
-  if (!slug) {
-    return null;
-  }
-  const encodedParams = new URLSearchParams({
-    slug,
-    collection,
-    path:
-      collection !== CollectionName.pages
-        ? `/${collection}/${slug}`
-        : `/${slug}`,
-    previewSecret: appConfig.PREVIEW_SECRET,
-  });
-
-  return `/preview?${decodeURIComponent(encodedParams.toString())}`;
-};
-
+/** The admin's live preview (the eye) and its preview button open the page through /preview, which turns on draft mode for a signed-in editor. */
 export const makeAdminPreview = (
   collection: CollectionName,
-): Pick<NonNullable<CollectionAdminOptions>, "livePreview" | "preview"> => ({
-  livePreview: {
-    url: ({ data }) =>
-      generatePreviewPath({
-        collection,
-        slug: typeof data?.slug === "string" ? data.slug : "",
-      }),
-  },
-  preview: (data) =>
-    generatePreviewPath({
-      collection,
-      slug: typeof data?.slug === "string" ? data.slug : "",
-    }),
-});
+): Pick<NonNullable<CollectionAdminOptions>, "livePreview" | "preview"> => {
+  const pathOf = (slug: unknown) =>
+    typeof slug === "string" && slug
+      ? `/preview?${new URLSearchParams({
+          slug,
+          collection,
+          path: getDocPath(collection, slug),
+          previewSecret: appConfig.PREVIEW_SECRET,
+        })}`
+      : null;
+
+  return {
+    livePreview: { url: ({ data }) => pathOf(data?.slug) },
+    preview: (data) => pathOf(data?.slug),
+  };
+};
 
 export const authenticatedOrPublished: Access = ({ req: { user } }) => {
   if (user) {
@@ -247,7 +229,7 @@ export const authenticatedOrPublished: Access = ({ req: { user } }) => {
     },
   };
 };
-export const authenticated: (args: AccessArgs<User>) => boolean = ({
+const authenticated: (args: AccessArgs<User>) => boolean = ({
   req: { user },
 }) => {
   return Boolean(user);

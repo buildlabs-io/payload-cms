@@ -1,15 +1,15 @@
 import { revalidateTag } from "next/cache";
 
+import { AppConst, CollectionName } from "@/lib/core/types/types";
+import { getRevalidateTag } from "@/lib/core/utilities";
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
 } from "payload";
 
-import { AppConst, CollectionName } from "@/lib/core/types/types";
-import { getRevalidateTag } from "@/lib/core/utilities";
-
+/** Expires at once: the next visit, and the admin's live preview, get the new content instead of the old copy. */
 export const revalidate = (tag: string) => {
-  revalidateTag(getRevalidateTag(tag), "max");
+  revalidateTag(getRevalidateTag(tag), { expire: 0 });
 };
 
 export const makeRevalidateHooks = (

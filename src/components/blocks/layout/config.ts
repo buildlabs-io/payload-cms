@@ -1,9 +1,8 @@
-import type { Block, Field } from "payload";
-
 import { Banner } from "@/components/blocks/Banner/config";
 import { Content } from "@/components/blocks/Content/config";
 import { MediaBlock } from "@/components/blocks/MediaBlock/config";
 import { link } from "@/lib/collections/fields/link";
+import type { Block, Field } from "payload";
 
 const iconColors = [
   { label: "Neutral", value: "neutral" },

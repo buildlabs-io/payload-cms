@@ -13,26 +13,44 @@
     "email": "אימייל",
     "comment": "תגובה",
     "send_comment": "שלח תגובה",
-    "comment_submitted_successfully": "התגובה נשלחה בהצלחה."
+    "comment_submitted_successfully": "התגובה נשלחה בהצלחה.",
+    "contactTitle": "מתכננים אתר, חנות או מערכת?",
+    "contactText": "ספרו לנו בכמה משפטים מה אתם צריכים. שיחת היכרות קצרה, בלי התחייבות.",
+    "contactButton": "בואו נדבר",
+    "contents": "מה במאמר"
   },
   "blocks": {
     "gallery": {
-      "previous": "תמונה קודמת",
-      "next": "התמונה הבאה",
       "select_image": "בחר תמונה"
     },
     "form": {
       "required": "שדה חובה",
-      "submitError": "משהו השתבש."
+      "submitError": "משהו השתבש.",
+      "invalidEmail": "כתובת האימייל לא תקינה"
     }
   },
   "general": {
     "toggle_theme": "שינוי מצב תצוגה",
     "pageNotFound": "העמוד שחיפשת לא נמצא.",
+    "notFoundTitle": "העמוד לא נמצא",
     "goHome": "חזרה לדף הבית",
     "somethingWentWrongTitle": "אירעה שגיאה",
     "somethingWentWrongDescription": "אירעה תקלה באתר. ייתכן שמדובר בבעיה זמנית. אנא נסה שוב.",
-    "tryAgain": "נסה שוב"
+    "tryAgain": "נסה שוב",
+    "skipToContent": "דילוג לתוכן",
+    "menu": "תפריט",
+    "openMenu": "פתיחת התפריט",
+    "closeMenu": "סגירת התפריט",
+    "popup": "הודעה",
+    "close": "סגירה",
+    "cardLink": {
+      "blog": "לקריאת המאמר",
+      "pages": "לעמוד"
+    },
+    "pauseMotion": "עצירת התנועה",
+    "playMotion": "המשך התנועה",
+    "emptyList": "עוד אין כאן תוכן. כדאי לחזור בקרוב.",
+    "loading": "טוען…"
   },
   "accessibility": {
     "title": "כלי נגישות",
@@ -43,6 +61,9 @@
     "zoomOut": "הקטנת טקסט",
     "invert": "היפוך צבעים",
     "readableFont": "גופן קריא",
-    "reset": "איפוס"
+    "reset": "איפוס",
+    "close": "סגירה",
+    "textSize": "גודל טקסט",
+    "noMotion": "עצירת אנימציות"
   }
 }

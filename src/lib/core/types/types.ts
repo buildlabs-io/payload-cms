@@ -1,5 +1,3 @@
-import { DefaultTypedEditorState } from "@payloadcms/richtext-lexical";
-
 import type {
   Page,
   Blog,
@@ -7,10 +5,9 @@ import type {
   SeoMedia,
   Redirect,
   SiteSetting,
-  User,
   ArchiveBlock,
+  User,
 } from "@/payload-types";
-import type { Form } from "@payloadcms/plugin-form-builder/types";
 
 export enum CollectionName {
   blog = "blog",
@@ -19,9 +16,15 @@ export enum CollectionName {
 }
 
 export const AppConst = {
+  /** On every cache entry: revalidating it refreshes the whole site. */
+  CACHE_TAG_ALL: "all",
   CACHE_TAG_GENERAL: "general",
   CACHE_TAG_SITEMAP: "sitemap",
   POPUP_LAST_SHOWN_KEY: "POPUP_LAST_SHOWN_KEY",
+  THEME_KEY: "payload-theme",
+  A11Y_KEY: "payload-a11y",
+  /** Readable marker set on admin sign-in, so only editors ask the API who is signed in. */
+  EDITOR_COOKIE: "payload-editor",
 } as const;
 
 export type PropsSlug = { params: Promise<{ slug: string }> };
@@ -49,9 +52,10 @@ export type MetaInput = {
   image: SeoMedia;
   path: string;
   modifiedTime?: string;
+  publishedTime?: string | null;
 };
 
-export type SitemapItem = { slug: string; updatedAt: string };
+export type SitemapItem = { slug: string; title: string; updatedAt: string };
 
 export type SitemapData = {
   [CollectionName.pages]: SitemapItem[];
@@ -68,19 +72,7 @@ export type DalStatic = {
   queryRedirectByFrom(from: string): Promise<Redirect | null>;
   resolveRedirectDestination(from: string): Promise<string | null>;
 
+  queryCurrentUser(req: Request): Promise<User | null>;
   querySiteSettings(): Promise<SiteSetting>;
   querySitemapData(): Promise<SitemapData>;
-  queryCurrentUser(req: Request): Promise<User | null>;
-};
-
-export type FormBlockProps = {
-  id?: string;
-  blockName?: string;
-  blockType?: "formBlock";
-  enableIntro: boolean;
-  form: Form;
-  introContent?: DefaultTypedEditorState;
-  submitUrl?: string;
-  submitData?: Record<string, unknown>;
-  refreshOnSubmit?: boolean;
 };

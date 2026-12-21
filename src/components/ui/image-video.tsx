@@ -1,59 +1,49 @@
 import NextImage from "next/image";
 
+import { getSizedVariant, resolveMediaUrl } from "@/lib/core/utilities";
 import type { MediaVariant, UploadMedia } from "@/lib/core/utilities";
 
-import { cn, getSizedVariant, resolveMediaUrl } from "@/lib/core/utilities";
+// Most media sits in the page container (72rem), so that is the widest it is drawn.
+const DEFAULT_SIZES = "(max-width: 72rem) 100vw, 72rem";
 
-const breakpoints = {
-  l: 1440,
-  m: 1024,
-  s: 768,
-};
-
-interface Props {
+type Props = {
   className?: string;
   fill?: boolean;
-  height?: number;
   imgClassName?: string;
+  /** Above the fold: load now. */
+  eager?: boolean;
+  /** The page's main image: load now and ahead of other images. */
   priority?: boolean;
   resource: UploadMedia;
   size?: string;
   variant?: MediaVariant;
   videoClassName?: string;
-  width?: number;
-}
+};
 
 const MediaImage = ({
+  eager,
   fill,
-  height: heightFromProps,
   imgClassName,
   priority,
   resource,
-  size: sizeFromProps,
+  size = DEFAULT_SIZES,
   variant,
-  width: widthFromProps,
 }: Props) => {
-  const sizedResource = getSizedVariant(resource, variant);
-  const width =
-    widthFromProps ?? sizedResource?.width ?? resource.width ?? undefined;
-  const height =
-    heightFromProps ?? sizedResource?.height ?? resource.height ?? undefined;
-  const sizes =
-    sizeFromProps ??
-    Object.values(breakpoints)
-      .map((value) => `(max-width: ${value}px) ${value}px`)
-      .join(", ");
+  const sized = getSizedVariant(resource, variant);
+  const dimensions = {
+    width: sized?.width ?? resource.width ?? undefined,
+    height: sized?.height ?? resource.height ?? undefined,
+  };
+
   return (
     <NextImage
       alt={resource.alt || ""}
-      className={cn(imgClassName)}
-      fill={fill}
-      height={!fill ? height : undefined}
-      width={!fill ? width : undefined}
+      className={imgClassName}
       src={resolveMediaUrl(resource, variant)}
-      sizes={sizes}
-      priority={priority}
-      quality={90}
+      sizes={size}
+      loading={priority || eager ? "eager" : undefined}
+      fetchPriority={priority ? "high" : undefined}
+      {...(fill ? { fill } : dimensions)}
     />
   );
 };
@@ -65,22 +55,19 @@ const MediaVideo = ({ resource, videoClassName }: Props) => (
     loop
     muted
     playsInline
-    className={cn(videoClassName)}
+    className={videoClassName}
     aria-label={resource.alt || ""}
   >
     <source src={resolveMediaUrl(resource)} type={resource.mimeType!} />
   </video>
 );
 
-export default function ImageVideo({ className, resource, ...rest }: Props) {
-  const isVideo = !!resource.mimeType?.includes("video");
+export default function ImageVideo({ className, ...props }: Props) {
+  const isVideo = props.resource.mimeType?.includes("video");
+
   return (
-    <div className={cn(className)}>
-      {isVideo ? (
-        <MediaVideo resource={resource} {...rest} />
-      ) : (
-        <MediaImage resource={resource} {...rest} />
-      )}
+    <div className={className}>
+      {isVideo ? <MediaVideo {...props} /> : <MediaImage {...props} />}
     </div>
   );
 }

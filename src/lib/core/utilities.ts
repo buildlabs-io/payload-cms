@@ -1,14 +1,14 @@
-import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { clsx } from "clsx";
 
+import appConfig from "@/lib/core/config";
+import { CollectionName } from "@/lib/core/types/types";
+import type { ResolvedPage } from "@/lib/core/types/types";
 import type {
   GalleryMedia,
   Media,
   RichTextBlock,
   SeoMedia,
 } from "@/payload-types";
-
-import appConfig from "@/lib/core/config";
 
 export type MediaVariant = "og" | "card" | "gallery";
 export type UploadMedia = Media | SeoMedia | GalleryMedia;
@@ -41,46 +41,25 @@ export const resolveMediaUrl = (media: UploadMedia, variant?: MediaVariant) => {
     : `${appConfig.SERVER_URL}${url}`;
 };
 
-export const postJson = async <TResponse>(
-  url: string,
-  body: Record<string, unknown>,
-): Promise<TResponse> => {
-  const preparedBody: Record<string, unknown> = Object.fromEntries(
-    Object.entries(body).map(([key, value]) => {
-      if (typeof value === "string") {
-        const trimmed = value.trim();
-        return [key, trimmed === "" ? null : trimmed];
-      }
-      return [key, value];
-    }),
-  );
-
+/** Empty text is sent as null, so a collection can tell "not filled in" from a value. */
+export const postJson = async (url: string, body: Record<string, unknown>) => {
   const res = await fetch(`${appConfig.SERVER_URL}/api/${url}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(preparedBody),
+    body: JSON.stringify(
+      Object.fromEntries(
+        Object.entries(body).map(([key, value]) => [
+          key,
+          typeof value === "string" ? value.trim() || null : value,
+        ]),
+      ),
+    ),
   });
 
-  const json: unknown = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
-    const message =
-      typeof json === "object" &&
-      json !== null &&
-      "message" in json &&
-      typeof (json as { message: unknown }).message === "string"
-        ? (json as { message: string }).message
-        : "Request failed";
-
-    throw new Error(message);
-  }
-
-  return json as TResponse;
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
 };
-export const safeDecodeSlug = (value: string): string => {
-  if (!value) return value;
-  if (!value.includes("%")) return value;
 
+const safeDecodeSlug = (value: string): string => {
   try {
     return decodeURIComponent(value);
   } catch {
@@ -100,35 +79,74 @@ export const getRevalidateTag = (input: string) => {
   return encoded.length > 250 ? encoded.slice(0, 250) : encoded;
 };
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+/**
+ * Joins class names. It does not resolve conflicts: a component never gets two classes for the same
+ * property, so the last one would not reliably win. Give the component a prop instead.
+ */
+export const cn = clsx;
+
+/** A page or article's address on the site; the home page is "/". */
+export const getDocPath = (collection: string, slug: string) =>
+  collection === CollectionName.pages
+    ? `/${slug === appConfig.HOME_SLUG ? "" : slug}`
+    : `/${collection}/${slug}`;
+
+export const extractNodesText = (
+  nodes: RichTextBlock["content"]["root"]["children"],
+): string => {
+  let result = "";
+
+  for (const node of nodes) {
+    if (typeof node.text === "string") {
+      result += node.text + " ";
+    }
+
+    if (Array.isArray(node.children)) {
+      result += extractNodesText(node.children);
+    }
+  }
+
+  return result;
+};
 
 export const extractRichTextText = (
   content: RichTextBlock["content"],
 ): string => {
   if (!content?.root?.children) return "";
 
-  const collect = (
-    nodes: RichTextBlock["content"]["root"]["children"],
-  ): string => {
-    let result = "";
-
-    for (const node of nodes) {
-      if (typeof node.text === "string") {
-        result += node.text + " ";
-      }
-
-      if (Array.isArray(node.children)) {
-        result += collect(node.children);
-      }
-    }
-
-    return result;
-  };
-
-  return collect(content.root.children).trim();
+  return extractNodesText(content.root.children).trim();
 };
+
+/** The id of a heading in the page, so that links can point to it. */
+export const getHeadingId = (text: string) =>
+  text
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+
+const hasH1 = (content?: RichTextBlock["content"] | null) =>
+  content?.root.children.some((node) => node.tag === "h1") ?? false;
+
+/** True when the hero or a content block already renders the page's H1. */
+export const rendersOwnH1 = ({
+  hero,
+  layout,
+}: Pick<ResolvedPage, "hero" | "layout">) =>
+  (hero.type !== "none" && hasH1(hero.richText)) ||
+  layout.some((block) => {
+    switch (block.blockType) {
+      case "archive":
+        return hasH1(block.introContent);
+      case "content":
+        return block.columns?.some((column) => hasH1(column.richText));
+      case "formBlock":
+        return Boolean(block.enableIntro) && hasH1(block.introContent);
+      case "richText":
+        return hasH1(block.content);
+      default:
+        return false;
+    }
+  });
 
 const rtf = new Intl.RelativeTimeFormat(appConfig.LOCAL.locale, {
   numeric: "auto",
@@ -164,11 +182,11 @@ export const formatDate = {
       day: "numeric",
     }),
 };
-export function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 type AnyRecord = Record<string, unknown>;
+
+const isObject = (value: unknown): value is AnyRecord =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 export const deepMerge = <T extends AnyRecord, R extends AnyRecord>(
   target: T,
@@ -176,23 +194,36 @@ export const deepMerge = <T extends AnyRecord, R extends AnyRecord>(
 ): T & R => {
   const output: AnyRecord = { ...target };
 
-  if (!isObject(target) || !isObject(source)) {
-    return output as T & R;
-  }
-
-  for (const key of Object.keys(source) as (keyof R)[]) {
-    const sourceValue = source[key];
-    const targetValue = target[key as keyof T];
-
-    if (isObject(sourceValue) && isObject(targetValue)) {
-      output[key as string] = deepMerge(
-        targetValue as AnyRecord,
-        sourceValue as AnyRecord,
-      );
-    } else {
-      output[key as string] = sourceValue;
-    }
+  for (const [key, value] of Object.entries(source)) {
+    const current = output[key];
+    output[key] =
+      isObject(current) && isObject(value) ? deepMerge(current, value) : value;
   }
 
   return output as T & R;
+};
+
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+    ttq?: { track: (name: string) => void };
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+/** Sends a named event to every ad pixel that loaded (see layout/analytics.tsx). */
+export const trackPixelEvent = (name: string) => {
+  if (process.env.NODE_ENV === "development") return;
+
+  if (typeof window.fbq === "function") {
+    window.fbq("trackCustom", name);
+  }
+
+  if (typeof window.ttq !== "undefined") {
+    window.ttq.track(name);
+  }
+
+  if (typeof window.gtag === "function") {
+    window.gtag("event", name);
+  }
 };

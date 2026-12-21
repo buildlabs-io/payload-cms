@@ -3,48 +3,29 @@ import Script from "next/script";
 
 import appConfig from "@/lib/core/config";
 
+// Google Analytics and Google Ads share one gtag.js: either ID loads it, and each gets its own config line.
+const gtagIds = [appConfig.GOOGLE_ANALYTICS, appConfig.GOOGLE_ADS].filter(
+  Boolean,
+);
+
 export default function AnalyticsLayout() {
   if (process.env.NODE_ENV === "development") return null;
 
   return (
     <>
-      <Analytics />
+      {/* Vercel serves this script only on its own hosting; elsewhere it is a 404. */}
+      {process.env.VERCEL && <Analytics />}
 
-      {appConfig.GOOGLE_ANALYTICS && (
+      {gtagIds.length > 0 && (
         <>
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${appConfig.GOOGLE_ANALYTICS}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${gtagIds[0]}`}
             strategy="afterInteractive"
           />
-          <Script
-            id="google-analytics"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${appConfig.GOOGLE_ANALYTICS}', {
-  page_path: window.location.pathname,
-});
-`,
-            }}
-          />
+          <Script id="gtag" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());${gtagIds.map((id) => `gtag('config','${id}');`).join("")}`}
+          </Script>
         </>
-      )}
-
-      {appConfig.GOOGLE_ADS && (
-        <Script
-          id="google-ads"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('config', '${appConfig.GOOGLE_ADS}');
-`,
-          }}
-        />
       )}
 
       {appConfig.TIKTOK_PIXEL && (
@@ -106,7 +87,6 @@ fbq('track', 'PageView');
             }}
           />
           <noscript>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               alt=""
               height="1"
@@ -120,27 +100,3 @@ fbq('track', 'PageView');
     </>
   );
 }
-
-declare global {
-  interface Window {
-    fbq?: (...args: unknown[]) => void;
-    ttq?: { track: (name: string) => void };
-    gtag?: (...args: unknown[]) => void;
-  }
-}
-
-export const trackPixelEvent = (name: string) => {
-  if (process.env.NODE_ENV === "development") return;
-
-  if (typeof window.fbq === "function") {
-    window.fbq("trackCustom", name);
-  }
-
-  if (typeof window.ttq !== "undefined") {
-    window.ttq.track(name);
-  }
-
-  if (typeof window.gtag === "function") {
-    window.gtag("event", name);
-  }
-};

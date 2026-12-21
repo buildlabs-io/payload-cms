@@ -1,5 +1,3 @@
-import type { CollectionConfig, Field } from "payload";
-
 import {
   RICH_TEXT_FIELD,
   adminOnlyAccess,
@@ -11,6 +9,7 @@ import {
 } from "@/lib/collections/fields/base-fields";
 import { makeRevalidateHooks } from "@/lib/collections/hooks";
 import { CollectionName } from "@/lib/core/types/types";
+import type { CollectionConfig, Field } from "payload";
 
 export const Blog: CollectionConfig = {
   slug: "blog",

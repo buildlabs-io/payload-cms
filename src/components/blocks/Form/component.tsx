@@ -1,9 +1,17 @@
-import type { FormBlockProps } from "@/lib/core/types/types";
-import type { Media } from "@/payload-types";
-import type { DefaultTypedEditorState } from "@payloadcms/richtext-lexical";
-
-import { FormBlockWrapper } from "@/components/shared/wrappers";
+import { LazyFormBlock } from "@/components/shared/lazy";
+import RichText from "@/components/ui/rich-text";
 import DAL from "@/lib/core/dal";
+import { countryOptions } from "./elements/country-options";
+import { stateOptions } from "./elements/state-options";
+
+import type { ClientFormField } from "./elements/types";
+import type {
+  FormBlock as FormBlockProps,
+  Media,
+  RichTextBlock,
+} from "@/payload-types";
+
+type RichTextData = RichTextBlock["content"];
 
 type MediaBlockNode = {
   type: "block";
@@ -26,9 +34,9 @@ const isMediaBlockNode = (node: unknown): node is MediaBlockNode => {
 };
 
 const hydrateRichTextMedia = async (
-  richText?: DefaultTypedEditorState,
-): Promise<DefaultTypedEditorState | undefined> => {
-  if (!richText?.root?.children) return richText;
+  richText?: RichTextData | null,
+): Promise<RichTextData | null | undefined> => {
+  if (!richText) return richText;
 
   const cloned = structuredClone(richText);
   const children = cloned.root.children as unknown[];
@@ -52,19 +60,64 @@ const hydrateRichTextMedia = async (
   return cloned;
 };
 
-export default async function FormBlock(props: FormBlockProps) {
-  const form = {
-    ...props.form,
-    confirmationMessage: await hydrateRichTextMedia(
-      props.form.confirmationMessage,
-    ),
-  };
+export default async function FormBlock({
+  enableIntro,
+  form,
+  introContent,
+}: FormBlockProps) {
+  if (typeof form !== "object") return null;
+
+  const [intro, confirmation] = await Promise.all([
+    enableIntro ? hydrateRichTextMedia(introContent) : undefined,
+    hydrateRichTextMedia(form.confirmationMessage),
+  ]);
+
+  // Rich text and the long country list stay on the server; the browser gets finished markup and plain options.
+  const fields = (form.fields ?? []).map((field): ClientFormField => {
+    switch (field.blockType) {
+      case "message":
+        return {
+          ...field,
+          message: undefined,
+          content: field.message && (
+            <RichText data={field.message} enableGutter={false} />
+          ),
+        };
+      case "country":
+        return { ...field, options: countryOptions };
+      case "state":
+        return { ...field, options: stateOptions };
+      default:
+        return field;
+    }
+  });
 
   return (
-    <FormBlockWrapper
-      {...props}
-      form={form}
-      introContent={await hydrateRichTextMedia(props.introContent)}
-    />
+    <section className="container my-section">
+      <div className={intro ? "split" : "mx-auto max-w-xl"}>
+        {intro && (
+          <RichText
+            className="section-intro split-aside"
+            data={intro}
+            enableGutter={false}
+          />
+        )}
+        <LazyFormBlock
+          form={{
+            id: form.id,
+            title: form.title,
+            fields,
+            submitButtonLabel: form.submitButtonLabel,
+            confirmationType: form.confirmationType,
+            redirectUrl: form.redirect?.url,
+          }}
+          confirmation={
+            confirmation && (
+              <RichText data={confirmation} enableGutter={false} />
+            )
+          }
+        />
+      </div>
+    </section>
   );
 }
